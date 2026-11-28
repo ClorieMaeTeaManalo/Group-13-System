@@ -2,10 +2,14 @@ import React, { useState } from 'react';
 
 import MainLogin from './components/admin/MainLogin.jsx';
 import AdminDashboard from './components/admin/AdminDashboard.jsx';
+import Home from './components/Home.jsx';
+
 import CustomerRegistration from './components/customer/CustomerRegistration.jsx';
 import CustomerDashboard from './components/customer/CustomerDashboard.jsx';
 import CustomerProfile from './components/customer/CustomerProfile.jsx';
 import CustomerReservation from './components/customer/CustomerReservation.jsx';
+import CustomerReservationHistory from './components/customer/CustomerReservationHistory.jsx';
+
 import StaffDashboard from './components/staff/StaffDashboard.jsx';
 
 function App() {
@@ -39,6 +43,19 @@ if (admin) {
 
   // Display customer dashboard
   if (customer) {
+    // Customer Reservation History (2.2.2)
+if (currentPage === '/customer-reservations') {
+  return (
+    <CustomerReservationHistory
+      customer={customer}
+      onBack={() => {
+        window.history.pushState({}, '', '/customer-dashboard');
+        setCurrentPage('/customer-dashboard');
+      }}
+    />
+  );
+}
+
     if (currentPage === '/customer-reservation') {
   return (
     <CustomerReservation
@@ -64,16 +81,21 @@ if (admin) {
 
   return (
     <CustomerDashboard
-      customer={customer}
-      onOpenProfile={() => {
-        window.history.pushState({}, '', '/customer-profile');
-        setCurrentPage('/customer-profile');
-      }}
-      onOpenReservation={() => {
-        window.history.pushState({}, '', '/customer-reservation');
-        setCurrentPage('/customer-reservation');
-      }}
-    />
+  customer={customer}
+  onOpenProfile={() => {
+    window.history.pushState({}, '', '/customer-profile');
+    setCurrentPage('/customer-profile');
+  }}
+  onOpenReservation={() => {
+    window.history.pushState({}, '', '/customer-reservation');
+    setCurrentPage('/customer-reservation');
+  }}
+  onOpenReservationHistory={() => {
+    window.history.pushState({}, '', '/customer-reservations');
+    setCurrentPage('/customer-reservations');
+  }}
+/>
+
   );
 }
   
@@ -87,8 +109,8 @@ if (admin) {
     return (
       <CustomerRegistration
         onBackToLogin={() => {
-          window.history.pushState({}, '', '/');
-          setCurrentPage('/');
+         window.history.pushState({}, '', '/login');
+setCurrentPage('/login');
         }}
         onRegisterSuccess={(customerData) => {
           setCustomer({
@@ -108,7 +130,8 @@ if (admin) {
     );
   }
 
-  // Display shared login page for Admin and Customer
+  // Display Login page
+if (currentPage === '/login') {
   return (
     <MainLogin
       onLoginSuccess={(userData) => {
@@ -116,12 +139,23 @@ if (admin) {
           setAdmin(userData);
         } else if (userData.role === 'customer') {
           setCustomer(userData);
-        }else if (userData.role === 'staff') {
+        } else if (userData.role === 'staff') {
           setStaff(userData);
         }
       }}
     />
   );
+}
+
+  // Display public homepage
+return (
+  <Home
+    onOpenLogin={() => {
+      window.history.pushState({}, '', '/login');
+      setCurrentPage('/login');
+    }}
+  />
+);
 }
 
 export default App;

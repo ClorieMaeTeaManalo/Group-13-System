@@ -2,7 +2,12 @@
 import React from "react";
 import "./CustomerDashboard.css";
 
-function CustomerDashboard({ customer, onOpenProfile, onOpenReservation }) {
+function CustomerDashboard({
+  customer,
+  onOpenProfile,
+  onOpenReservation,
+  onOpenReservationHistory
+}) {
 
   return (
     <main className="customer-dashboard">
@@ -23,27 +28,37 @@ function CustomerDashboard({ customer, onOpenProfile, onOpenReservation }) {
         </p>
 
         <div className="customer-dashboard-card">
-  <h2>Customer Dashboard</h2>
+          <h2>Customer Dashboard</h2>
 
-  <p>
-    Your account has been successfully created.
-  </p>
+          <p>
+            Your account has been successfully created.
+          </p>
 
-  <button
-  className="customer-profile-button"
-  onClick={onOpenProfile}
->
-  My Profile
-</button>
+          {/* Open Customer Profile */}
+          <button
+            className="customer-profile-button"
+            onClick={onOpenProfile}
+          >
+            My Profile
+          </button>
 
-<button
-  className="customer-profile-button"
-  onClick={onOpenReservation}
->
-  Make a Reservation
-</button>
+          {/* Make a Reservation */}
+          <button
+            className="customer-profile-button"
+            onClick={onOpenReservation}
+          >
+            Make a Reservation
+          </button>
 
-</div>
+          {/* View Customer Reservation Records */}
+          <button
+            className="customer-profile-button"
+            onClick={onOpenReservationHistory}
+          >
+            View My Reservations
+          </button>
+
+        </div>
       </section>
 
       {/* Footer */}

@@ -1,0 +1,374 @@
+
+/* General Homepage */
+.home-page {
+  width: 100%;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  color: #263b32;
+  background: #ffffff;
+}
+
+.home-page * {
+  box-sizing: border-box;
+  scroll-behavior: smooth;
+}
+
+/* Navigation Header */
+.home-header {
+  width: 100%;
+  min-height: 85px;
+  padding: 15px 6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  background: #ffffff;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.home-logo {
+  color: #174b3a;
+  font-size: 22px;
+  font-weight: bold;
+  text-decoration: none;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.home-logo span {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 3px;
+  margin-top: 5px;
+  text-align: center;
+}
+
+.home-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 25px;
+}
+
+.home-navigation a {
+  color: #263b32;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+.home-navigation a:hover {
+  color: #b58a48;
+}
+
+.home-login-button {
+  padding: 12px 25px;
+  background: #174b3a;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.home-login-button:hover {
+  background: #28674f;
+}
+
+/* Hero Banner */
+.home-hero {
+  min-height: 600px;
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.42)),
+    url("https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=2000&q=85");
+  background-position: center;
+  background-size: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.home-hero-overlay {
+  width: 100%;
+  padding: 70px 20px;
+}
+
+.home-hero-content {
+  max-width: 850px;
+  margin: auto;
+  color: white;
+}
+
+.home-hero-content > p:first-child {
+  letter-spacing: 5px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.home-hero-content h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(40px, 6vw, 70px);
+  margin: 15px 0;
+}
+
+.home-hero-content h2 {
+  font-size: 21px;
+  font-weight: normal;
+}
+
+.home-hero-content p {
+  line-height: 1.8;
+}
+
+.home-book-button {
+  margin-top: 20px;
+  padding: 15px 30px;
+  background: #b58a48;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.home-book-button:hover {
+  background: #96703b;
+}
+
+/* Common Section Heading */
+.home-section-heading {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.home-section-heading span {
+  color: #b58a48;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 3px;
+}
+
+.home-section-heading h2 {
+  font-family: Georgia, serif;
+  font-size: 34px;
+  color: #174b3a;
+  margin: 12px 0;
+}
+
+.home-section-heading p {
+  color: #666;
+}
+
+/* About Section */
+.home-about {
+  padding: 90px 10%;
+  text-align: center;
+}
+
+.home-about > p {
+  max-width: 850px;
+  margin: auto;
+  line-height: 1.9;
+  color: #666;
+  font-size: 16px;
+}
+
+/* Rooms Section */
+.home-rooms {
+  padding: 85px 7%;
+  background: #f5f5ef;
+}
+
+.home-room-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+  max-width: 1200px;
+  margin: auto;
+}
+
+.home-room-card {
+  background: white;
+  padding: 30px;
+  min-height: 220px;
+  border-radius: 8px;
+  box-shadow: 0 3px 15px rgba(0, 0, 0, 0.06);
+  transition: 0.3s;
+}
+
+.home-room-card:hover {
+  transform: translateY(-5px);
+}
+
+.home-room-number {
+  color: #b58a48;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.home-room-card h3 {
+  color: #174b3a;
+  font-family: Georgia, serif;
+  font-size: 22px;
+}
+
+.home-room-card p {
+  color: #666;
+  line-height: 1.7;
+}
+
+.home-room-card button {
+  margin-top: 10px;
+  padding: 11px 18px;
+  background: #174b3a;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+/* Rates Section */
+.home-rates {
+  padding: 85px 10%;
+  text-align: center;
+}
+
+.home-rates > p {
+  max-width: 700px;
+  margin: auto;
+  color: #666;
+  line-height: 1.8;
+}
+
+/* Activities Section */
+.home-activities {
+  padding: 85px 7%;
+  background: #f5f5ef;
+  text-align: center;
+}
+
+.home-activities-image {
+  display: block;
+  width: 100%;
+  max-width: 850px;
+  height: 380px;
+  object-fit: cover;
+  margin: 0 auto 30px;
+  border-radius: 8px;
+}
+
+.home-activities-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 15px;
+}
+
+.home-activity-item {
+  padding: 15px 22px;
+  background: white;
+  color: #174b3a;
+  border-radius: 5px;
+  font-weight: bold;
+}
+
+/* Gallery Section */
+.home-gallery {
+  padding: 85px 7%;
+  text-align: center;
+}
+
+.home-gallery img {
+  display: block;
+  width: 100%;
+  max-width: 1000px;
+  height: 450px;
+  object-fit: cover;
+  margin: auto;
+  border-radius: 8px;
+}
+
+/* Contact Section */
+.home-contact {
+  padding: 85px 20px;
+  background: #f5f5ef;
+  text-align: center;
+}
+
+.home-contact p {
+  color: #555;
+  line-height: 1.8;
+}
+
+/* Footer */
+.home-footer {
+  padding: 35px 20px;
+  background: #174b3a;
+  color: white;
+  text-align: center;
+}
+
+.home-footer h3 {
+  font-family: Georgia, serif;
+}
+
+.home-footer p {
+  font-size: 13px;
+  color: #e0e0e0;
+  line-height: 1.7;
+}
+
+/* Responsive Design */
+@media (max-width: 900px) {
+  .home-header {
+    flex-direction: column;
+    padding: 20px;
+  }
+
+  .home-navigation {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+  }
+
+  .home-room-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .home-logo {
+    font-size: 19px;
+  }
+
+  .home-navigation {
+    gap: 12px;
+  }
+
+  .home-navigation a {
+    font-size: 12px;
+  }
+
+  .home-hero {
+    min-height: 480px;
+  }
+
+  .home-room-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .home-section-heading h2 {
+    font-size: 27px;
+  }
+
+  .home-gallery img,
+  .home-activities-image {
+    height: 260px;
+  }
+}
