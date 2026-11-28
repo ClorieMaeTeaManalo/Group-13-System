@@ -28,6 +28,19 @@ const Reservation = {
     );
 
     return result.insertId;
+  },
+
+  // Retrieve reservations belonging to a specific customer
+  async findByCustomerId(customerId) {
+    const [rows] = await pool.query(
+      `SELECT reservation_id, check_in, check_out, status
+       FROM reservations
+       WHERE customer_id = ?
+       ORDER BY check_in DESC`,
+      [customerId]
+    );
+
+    return rows;
   }
 
 };

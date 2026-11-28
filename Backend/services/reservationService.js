@@ -74,4 +74,9 @@ const createReservation = async (customerId, reservationData) => {
   return reservationId;
 };
 
+// Retrieve reservations belonging to the logged-in customer
+export const getCustomerReservations = async (customerId) => {
+  return await Reservation.findByCustomerId(customerId);
+};
+
 export default createReservation;
