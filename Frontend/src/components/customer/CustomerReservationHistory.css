@@ -93,9 +93,129 @@
   color: #A93226;
 }
 
+.reservation-status.completed {
+  background: #DCE6F1;
+  color: #24476B;
+}
+
+/* Success message */
+.reservation-history-success {
+  color: #216B35 !important;
+  background: #D8F3DC;
+  padding: 12px 15px;
+  border-radius: 6px;
+  margin-top: 15px;
+}
+
 /* Error message */
 .reservation-history-error {
   color: #C0392B !important;
+  background: #FADBD8;
+  padding: 12px 15px;
+  border-radius: 6px;
+  margin-top: 15px;
+}
+
+/* Update and Cancel buttons */
+.reservation-edit-button,
+.reservation-cancel-button {
+  padding: 9px 14px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  margin: 3px;
+  font-weight: bold;
+}
+
+.reservation-edit-button {
+  background: #174B3A;
+  color: white;
+}
+
+.reservation-edit-button:hover {
+  background: #23664F;
+}
+
+.reservation-cancel-button {
+  background: #C0392B;
+  color: white;
+}
+
+.reservation-cancel-button:hover {
+  background: #922B21;
+}
+
+/* Reservation edit form */
+.reservation-edit-form {
+  max-width: 600px;
+  margin: 30px auto;
+  padding: 25px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.reservation-edit-form h2 {
+  color: #174B3A;
+  margin-bottom: 10px;
+}
+
+.reservation-edit-form label {
+  font-weight: bold;
+  color: #333;
+}
+
+.reservation-edit-form input,
+.reservation-edit-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+}
+
+.reservation-edit-form textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.reservation-edit-form input:focus,
+.reservation-edit-form textarea:focus {
+  outline: none;
+  border-color: #174B3A;
+}
+
+/* Save and Cancel Editing buttons */
+.reservation-edit-form button {
+  padding: 12px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.reservation-edit-form button[type="submit"] {
+  background: #174B3A;
+  color: white;
+}
+
+.reservation-edit-form button[type="submit"]:hover {
+  background: #23664F;
+}
+
+.reservation-edit-form button[type="button"] {
+  background: #E5E7E2;
+  color: #333;
+}
+
+.reservation-edit-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* Back button */
@@ -121,6 +241,7 @@
   padding: 18px;
 }
 
+/* Mobile responsive */
 @media (max-width: 600px) {
   .reservation-history-header {
     padding: 18px;
@@ -137,5 +258,16 @@
   .reservation-history-table td {
     padding: 10px;
     font-size: 13px;
+  }
+
+  .reservation-edit-form {
+    padding: 18px;
+  }
+
+  .reservation-edit-button,
+  .reservation-cancel-button {
+    display: block;
+    width: 100%;
+    margin: 5px 0;
   }
 }

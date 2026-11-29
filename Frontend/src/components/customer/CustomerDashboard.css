@@ -1,45 +1,138 @@
 
-/* Main Dashboard */
+/* Main Dashboard Layout */
 .customer-dashboard {
   min-height: 100vh;
   display: flex;
-  flex-direction: column;
   background: #F4F5EF;
   font-family: Arial, sans-serif;
 }
 
-/* Header */
-.customer-dashboard-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 24px 7%;
+/* Sidebar */
+.customer-sidebar {
+  width: 250px;
+  min-height: 100vh;
   background: #203D32;
   color: white;
+  display: flex;
+  flex-direction: column;
+  padding: 30px 20px;
+  box-sizing: border-box;
+  flex-shrink: 0;
 }
 
-.customer-dashboard-header h2 {
+/* Sidebar Brand */
+.customer-sidebar-brand {
+  text-align: center;
+  padding-bottom: 30px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.customer-sidebar-brand h2 {
   font-family: Georgia, serif;
-  font-size: 25px;
+  font-size: 23px;
   margin: 0;
 }
 
-.customer-dashboard-header span {
-  font-size: 13px;
-  letter-spacing: 1px;
+.customer-sidebar-brand span {
+  font-family: Georgia, serif;
+  font-size: 17px;
+  color: #D6C9A5;
 }
 
-/* Main Content */
+/* Sidebar Label */
+.customer-sidebar-label {
+  color: #B8C7B9;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  margin: 30px 10px 15px;
+}
+
+/* Sidebar Navigation */
+.customer-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.customer-sidebar-nav button,
+.customer-sidebar-logout {
+  width: 100%;
+  padding: 14px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: transparent;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  text-align: left;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.customer-sidebar-nav button span,
+.customer-sidebar-logout span {
+  font-size: 19px;
+  width: 22px;
+  text-align: center;
+}
+
+.customer-sidebar-nav button:hover,
+.customer-sidebar-logout:hover {
+  background: #647C5D;
+}
+
+/* Logout */
+.customer-sidebar-logout {
+  margin-top: auto;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 0;
+  padding-top: 22px;
+}
+
+/* Main Content Area */
+.customer-dashboard-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Topbar */
+.customer-dashboard-topbar {
+  min-height: 70px;
+  padding: 0 40px;
+  background: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #203D32;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  box-sizing: border-box;
+}
+
+.customer-dashboard-topbar span:first-child {
+  font-weight: bold;
+  letter-spacing: 0.5px;
+}
+
+.customer-dashboard-topbar span:last-child {
+  color: #647C5D;
+  font-size: 14px;
+}
+
+/* Main Dashboard Content */
 .customer-dashboard-content {
   flex: 1;
-  padding: 85px 25px;
-  text-align: center;
+  padding: 65px 40px;
+  text-align: left;
 }
 
 .customer-dashboard-content h1 {
   color: #203D32;
   font-family: Georgia, serif;
-  font-size: 38px;
+  font-size: 36px;
   margin-bottom: 15px;
 }
 
@@ -49,11 +142,35 @@
   line-height: 1.7;
 }
 
+/* Customer Welcome Banner */
+.customer-welcome-banner {
+  background: linear-gradient(120deg, #203D32, #647C5D);
+  padding: 45px 40px;
+  border-radius: 16px;
+  margin-bottom: 35px;
+  color: white;
+  box-shadow: 0 8px 25px rgba(32, 61, 50, 0.15);
+}
+
+.customer-welcome-banner h1 {
+  color: white;
+  font-family: Georgia, serif;
+  font-size: 34px;
+  margin: 0 0 15px;
+}
+
+.customer-welcome-banner p {
+  color: #F4F5EF;
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 0;
+}
+
 /* Dashboard Card */
 .customer-dashboard-card {
-  max-width: 550px;
-  margin: 45px auto;
-  padding: 40px;
+  max-width: 750px;
+  margin: 35px 0;
+  padding: 35px;
   background: #FFFFFF;
   border-radius: 16px;
   box-shadow: 0 8px 25px rgba(32, 61, 50, 0.08);
@@ -71,10 +188,16 @@
   line-height: 1.6;
 }
 
-/* Buttons */
+/* Dashboard Buttons */
+.customer-dashboard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
 .customer-profile-button {
-  margin: 20px 6px 0;
-  padding: 13px 28px;
+  padding: 13px 20px;
   background: #203D32;
   color: white;
   border: 1px solid #203D32;
@@ -96,32 +219,139 @@
   color: #777;
   font-size: 12px;
   border-top: 1px solid #E4E6DD;
+  background: #FFFFFF;
 }
 
 /* Mobile Responsive */
-@media (max-width: 600px) {
-  .customer-dashboard-header {
+@media (max-width: 700px) {
+  .customer-dashboard {
+    flex-direction: column;
+  }
+
+  .customer-sidebar {
+    width: 100%;
+    min-height: auto;
     padding: 20px;
   }
 
-  .customer-dashboard-header h2 {
-    font-size: 19px;
+  .customer-sidebar-brand {
+    padding-bottom: 15px;
+  }
+
+  .customer-sidebar-label {
+    margin: 18px 5px 10px;
+  }
+
+  .customer-sidebar-nav {
+    gap: 5px;
+  }
+
+  .customer-sidebar-logout {
+    margin-top: 15px;
+  }
+
+  .customer-dashboard-topbar {
+    padding: 15px 20px;
+    gap: 10px;
+    flex-wrap: wrap;
   }
 
   .customer-dashboard-content {
-    padding: 55px 18px;
+    padding: 40px 20px;
   }
 
   .customer-dashboard-content h1 {
     font-size: 28px;
   }
 
+  .customer-welcome-banner {
+    padding: 30px 22px;
+  }
+
+  .customer-welcome-banner h1 {
+    font-size: 26px;
+  }
+
   .customer-dashboard-card {
     padding: 25px 18px;
   }
 
+  .customer-dashboard-actions {
+    flex-direction: column;
+  }
+
   .customer-profile-button {
     width: 100%;
-    margin: 10px 0;
+  }
+}
+
+
+/* Reservation Summary Section */
+.customer-reservation-summary {
+  margin: 35px 0;
+}
+
+.customer-reservation-summary h2 {
+  color: #203D32;
+  font-family: Georgia, serif;
+  font-size: 24px;
+  margin-bottom: 20px;
+}
+
+/* Summary Cards Grid */
+.customer-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+/* Individual Summary Card */
+.customer-summary-card {
+  background: #FFFFFF;
+  padding: 25px 20px;
+  border-radius: 12px;
+  border-left: 5px solid #203D32;
+  box-shadow: 0 5px 18px rgba(32, 61, 50, 0.07);
+  transition: transform 0.2s ease;
+}
+
+.customer-summary-card:hover {
+  transform: translateY(-4px);
+}
+
+.customer-summary-card span {
+  color: #777777;
+  font-size: 13px;
+}
+
+.customer-summary-card h3 {
+  color: #203D32;
+  font-size: 32px;
+  margin: 12px 0 0;
+}
+
+/* Status Card Accents */
+.customer-summary-card.pending-card {
+  border-left-color: #D6A23A;
+}
+
+.customer-summary-card.confirmed-card {
+  border-left-color: #4D9365;
+}
+
+.customer-summary-card.cancelled-card {
+  border-left-color: #B85C5C;
+}
+
+/* Responsive Summary Cards */
+@media (max-width: 1000px) {
+  .customer-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 500px) {
+  .customer-summary-grid {
+    grid-template-columns: 1fr;
   }
 }

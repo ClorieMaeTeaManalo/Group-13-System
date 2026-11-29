@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 import MainLogin from './components/admin/MainLogin.jsx';
 import AdminDashboard from './components/admin/AdminDashboard.jsx';
@@ -19,13 +19,55 @@ function App() {
   // Store logged-in customer
   const [customer, setCustomer] = useState(null);
 
-  // Store logged-in staff
+  // Store current page
+const [currentPage, setCurrentPage] = useState(
+  window.location.pathname
+);
+
+// Store logged-in staff
   const [staff, setStaff] = useState(null);
 
-  // Store current page
-  const [currentPage, setCurrentPage] = useState(
-    window.location.pathname
-  );
+  // Store customer reservation records
+const [reservations, setReservations] = useState([]);
+
+  // Fetch customer reservation records
+useEffect(() => {
+  const fetchCustomerReservations = async () => {
+    if (!customer?.token || customer.role !== 'customer') {
+      setReservations([]);
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        'http://localhost:3000/api/reservations',
+        {
+          method: 'GET',
+          headers: {
+            Authorization: `Bearer ${customer.token}`
+          }
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message || 'Failed to retrieve reservations.'
+        );
+      }
+
+      setReservations(result.data || []);
+
+    } catch (error) {
+      console.error('Failed to fetch customer reservations:', error);
+      setReservations([]);
+    }
+  };
+
+  fetchCustomerReservations();
+}, [customer?.token, customer?.role, currentPage]);
+
 
   // Display administrator dashboard
 if (admin) {
@@ -81,7 +123,19 @@ if (currentPage === '/customer-reservations') {
 
   return (
     <CustomerDashboard
+    onGoHome={() => {
+  window.history.pushState({}, '', '/');
+  setCurrentPage('/');
+}}
+
+onLogout={() => {
+  setCustomer(null);
+  window.history.pushState({}, '', '/');
+  setCurrentPage('/');
+}}
+
   customer={customer}
+  reservations={reservations}
   onOpenProfile={() => {
     window.history.pushState({}, '', '/customer-profile');
     setCurrentPage('/customer-profile');
