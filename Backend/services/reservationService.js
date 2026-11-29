@@ -1,8 +1,19 @@
 
 import Reservation from "../models/Reservation.js";
 
-// Validate and create customer reservation
-const createReservation = async (customerId, reservationData) => {
+// Get today's date
+const getTodayString = () => {
+  const today = new Date();
+
+  return [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, "0"),
+    String(today.getDate()).padStart(2, "0")
+  ].join("-");
+};
+
+// Validate reservation information
+const validateReservation = (reservationData) => {
   const {
     check_in,
     check_out,
@@ -32,14 +43,7 @@ const createReservation = async (customerId, reservationData) => {
   }
 
   // Check-in must not be in the past
-  const today = new Date();
-  const todayString = [
-    today.getFullYear(),
-    String(today.getMonth() + 1).padStart(2, "0"),
-    String(today.getDate()).padStart(2, "0")
-  ].join("-");
-
-  if (check_in < todayString) {
+  if (check_in < getTodayString()) {
     throw new Error("Check-in date cannot be in the past.");
   }
 
@@ -49,7 +53,10 @@ const createReservation = async (customerId, reservationData) => {
   }
 
   // Validate number of guests
-  if (!Number.isInteger(Number(guests)) || Number(guests) <= 0) {
+  if (
+    !Number.isInteger(Number(guests)) ||
+    Number(guests) <= 0
+  ) {
     throw new Error("Number of guests must be a positive whole number.");
   }
 
@@ -62,13 +69,22 @@ const createReservation = async (customerId, reservationData) => {
     throw new Error("Special requests must be valid text.");
   }
 
-  // Save reservation
-  const reservationId = await Reservation.create({
-    customer_id: customerId,
+  return {
     check_in,
     check_out,
     guests: Number(guests),
     special_requests: special_requests?.trim() || ""
+  };
+};
+
+// Validate and create customer reservation
+const createReservation = async (customerId, reservationData) => {
+  const validatedData = validateReservation(reservationData);
+
+  // Save reservation
+  const reservationId = await Reservation.create({
+    customer_id: customerId,
+    ...validatedData
   });
 
   return reservationId;
@@ -77,6 +93,75 @@ const createReservation = async (customerId, reservationData) => {
 // Retrieve reservations belonging to the logged-in customer
 export const getCustomerReservations = async (customerId) => {
   return await Reservation.findByCustomerId(customerId);
+};
+
+// Update customer's own pending reservation
+export const updateCustomerReservation = async (
+  customerId,
+  reservationId,
+  reservationData
+) => {
+  // Check reservation ownership
+  const reservation = await Reservation.findByIdAndCustomerId(
+    reservationId,
+    customerId
+  );
+
+  if (!reservation) {
+    throw new Error("Reservation not found or you are not allowed to modify it.");
+  }
+
+  // Only pending reservations can be updated
+  if (reservation.status !== "pending") {
+    throw new Error("Only pending reservations can be updated.");
+  }
+
+  // Validate updated information
+  const validatedData = validateReservation(reservationData);
+
+  const affectedRows = await Reservation.updatePendingByIdAndCustomerId(
+    reservationId,
+    customerId,
+    validatedData
+  );
+
+  if (affectedRows === 0) {
+    throw new Error("Reservation could not be updated. Please try again.");
+  }
+
+  return true;
+};
+
+// Cancel customer's own pending reservation
+export const cancelCustomerReservation = async (
+  customerId,
+  reservationId
+) => {
+  // Check reservation ownership
+  const reservation = await Reservation.findByIdAndCustomerId(
+    reservationId,
+    customerId
+  );
+
+  if (!reservation) {
+    throw new Error("Reservation not found or you are not allowed to modify it.");
+  }
+
+  // Only pending reservations can be cancelled
+  if (reservation.status !== "pending") {
+    throw new Error("Only pending reservations can be cancelled.");
+  }
+
+  const affectedRows = await Reservation.cancelPendingByIdAndCustomerId(
+    reservationId,
+    customerId
+  );
+
+  if (affectedRows === 0) {
+    throw new Error("Reservation could not be cancelled. Please try again.");
+  }
+
+  return true;
 };
 
 export default createReservation;
