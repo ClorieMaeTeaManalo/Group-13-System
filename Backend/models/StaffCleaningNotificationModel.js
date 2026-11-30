@@ -47,3 +47,4 @@ export const markNotificationAsRead = async (cleaningId, staffId) => {
 
     return result.affectedRows;
 };
+

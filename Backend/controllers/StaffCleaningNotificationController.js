@@ -78,3 +78,4 @@ export const markNotificationAsRead = async (req, res) => {
         });
     }
 };
+
