@@ -17,6 +17,11 @@ import staffLoginRoutes from './routes/StaffLoginRoutes.js';
 
 import staffCleaningReportRoutes from './routes/StaffCleaningReportRoutes.js';
 
+import staffMaintenanceReportRoutes from './routes/StaffMaintenanceReportRoutes.js';
+
+// staff notif
+import staffCleaningNotificationRoutes from './routes/StaffCleaningNotificationRoutes.js';
+
 // Customer Registration Routes
 import customerRoutes from './routes/customerRoutes.js';
 
@@ -54,6 +59,11 @@ app.use('/api/staff', staffCleaningStatusRoutes);
 app.use('/api/staff-auth', staffLoginRoutes);
 
 app.use('/api/staff', staffCleaningReportRoutes);
+
+app.use('/api/staff', staffMaintenanceReportRoutes);
+
+//staff notif
+app.use('/api/staff', staffCleaningNotificationRoutes);
 
 // Customer Routes
 app.use('/api/customers', customerRoutes);
