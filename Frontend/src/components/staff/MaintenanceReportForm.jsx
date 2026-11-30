@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from 'react';
 import './MaintenanceReportForm.css';
 
@@ -9,19 +8,27 @@ function MaintenanceReportForm({ staffId }) {
     const [reports, setReports] = useState([]);
 
     // Get maintenance report history
-    const getMaintenanceReports = () => {
-        fetch(`http://localhost:3000/api/staff/maintenance-reports/${staffId}`)
-        .then(response => response.json())
-        .then(result => {
+    const getMaintenanceReports = async () => {
+        if (!staffId) return;
+
+        try {
+            const response = await fetch(
+                `http://localhost:3000/api/staff/maintenance-reports/${staffId}`
+            );
+
+            const result = await response.json();
+
             console.log("Staff ID:", staffId);
             console.log("Maintenance Reports:", result);
 
             if (result.success) {
-                setReports(result.data);
+                setReports(result.reports);
             }
-        })
-        .catch(error => console.log(error));
-};
+
+        } catch (error) {
+            console.log('Error fetching maintenance reports:', error);
+        }
+    };
 
     useEffect(() => {
         getMaintenanceReports();

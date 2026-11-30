@@ -1,11 +1,15 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 import MainLogin from './components/admin/MainLogin.jsx';
 import AdminDashboard from './components/admin/AdminDashboard.jsx';
+import Home from './components/Home.jsx';
+
 import CustomerRegistration from './components/customer/CustomerRegistration.jsx';
 import CustomerDashboard from './components/customer/CustomerDashboard.jsx';
 import CustomerProfile from './components/customer/CustomerProfile.jsx';
 import CustomerReservation from './components/customer/CustomerReservation.jsx';
+import CustomerReservationHistory from './components/customer/CustomerReservationHistory.jsx';
+
 import StaffDashboard from './components/staff/StaffDashboard.jsx';
 
 function App() {
@@ -15,13 +19,55 @@ function App() {
   // Store logged-in customer
   const [customer, setCustomer] = useState(null);
 
-  // Store logged-in staff
+  // Store current page
+const [currentPage, setCurrentPage] = useState(
+  window.location.pathname
+);
+
+// Store logged-in staff
   const [staff, setStaff] = useState(null);
 
-  // Store current page
-  const [currentPage, setCurrentPage] = useState(
-    window.location.pathname
-  );
+  // Store customer reservation records
+const [reservations, setReservations] = useState([]);
+
+  // Fetch customer reservation records
+useEffect(() => {
+  const fetchCustomerReservations = async () => {
+    if (!customer?.token || customer.role !== 'customer') {
+      setReservations([]);
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        'http://localhost:3000/api/reservations',
+        {
+          method: 'GET',
+          headers: {
+            Authorization: `Bearer ${customer.token}`
+          }
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message || 'Failed to retrieve reservations.'
+        );
+      }
+
+      setReservations(result.data || []);
+
+    } catch (error) {
+      console.error('Failed to fetch customer reservations:', error);
+      setReservations([]);
+    }
+  };
+
+  fetchCustomerReservations();
+}, [customer?.token, customer?.role, currentPage]);
+
 
   // Display administrator dashboard
 if (admin) {
@@ -39,6 +85,19 @@ if (admin) {
 
   // Display customer dashboard
   if (customer) {
+    // Customer Reservation History (2.2.2)
+if (currentPage === '/customer-reservations') {
+  return (
+    <CustomerReservationHistory
+      customer={customer}
+      onBack={() => {
+        window.history.pushState({}, '', '/customer-dashboard');
+        setCurrentPage('/customer-dashboard');
+      }}
+    />
+  );
+}
+
     if (currentPage === '/customer-reservation') {
   return (
     <CustomerReservation
@@ -64,16 +123,33 @@ if (admin) {
 
   return (
     <CustomerDashboard
-      customer={customer}
-      onOpenProfile={() => {
-        window.history.pushState({}, '', '/customer-profile');
-        setCurrentPage('/customer-profile');
-      }}
-      onOpenReservation={() => {
-        window.history.pushState({}, '', '/customer-reservation');
-        setCurrentPage('/customer-reservation');
-      }}
-    />
+    onGoHome={() => {
+  window.history.pushState({}, '', '/');
+  setCurrentPage('/');
+}}
+
+onLogout={() => {
+  setCustomer(null);
+  window.history.pushState({}, '', '/');
+  setCurrentPage('/');
+}}
+
+  customer={customer}
+  reservations={reservations}
+  onOpenProfile={() => {
+    window.history.pushState({}, '', '/customer-profile');
+    setCurrentPage('/customer-profile');
+  }}
+  onOpenReservation={() => {
+    window.history.pushState({}, '', '/customer-reservation');
+    setCurrentPage('/customer-reservation');
+  }}
+  onOpenReservationHistory={() => {
+    window.history.pushState({}, '', '/customer-reservations');
+    setCurrentPage('/customer-reservations');
+  }}
+/>
+
   );
 }
   
@@ -87,8 +163,8 @@ if (admin) {
     return (
       <CustomerRegistration
         onBackToLogin={() => {
-          window.history.pushState({}, '', '/');
-          setCurrentPage('/');
+         window.history.pushState({}, '', '/login');
+setCurrentPage('/login');
         }}
         onRegisterSuccess={(customerData) => {
           setCustomer({
@@ -108,7 +184,8 @@ if (admin) {
     );
   }
 
-  // Display shared login page for Admin and Customer
+  // Display Login page
+if (currentPage === '/login') {
   return (
     <MainLogin
       onLoginSuccess={(userData) => {
@@ -116,12 +193,23 @@ if (admin) {
           setAdmin(userData);
         } else if (userData.role === 'customer') {
           setCustomer(userData);
-        }else if (userData.role === 'staff') {
+        } else if (userData.role === 'staff') {
           setStaff(userData);
         }
       }}
     />
   );
+}
+
+  // Display public homepage
+return (
+  <Home
+    onOpenLogin={() => {
+      window.history.pushState({}, '', '/login');
+      setCurrentPage('/login');
+    }}
+  />
+);
 }
 
 export default App;
