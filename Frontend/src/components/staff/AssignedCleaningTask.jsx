@@ -3,11 +3,26 @@ import './AssignedCleaningTask.css';
 
 import CleaningTaskStatus from './CleaningTaskStatus';
 
-function AssignedCleaningTasks({ staff }) {
+function AssignedCleaningTasks({ staff, selectedTaskId }) {
 
     const [tasks, setTasks] = useState([]);
 
     const staffId = staff?.staff_id;
+
+    useEffect(() => {
+    if (!selectedTaskId || tasks.length === 0) return;
+
+    const selectedTask = document.getElementById(
+        `cleaning-task-${selectedTaskId}`
+    );
+
+    if (selectedTask) {
+        selectedTask.scrollIntoView({
+            behavior: 'smooth',
+            block: 'center'
+        });
+    }
+}, [selectedTaskId, tasks]);
 
     // Get assigned cleaning tasks
     useEffect(() => {
@@ -80,7 +95,10 @@ function AssignedCleaningTasks({ staff }) {
                         <tbody>
                             {tasks.length > 0 ? (
                                 tasks.map(task => (
-                                    <tr key={task.cleaning_id}>
+                                    <tr 
+                                    key={task.cleaning_id}
+                                    id={`cleaning-task-${task.cleaning_id}`}
+                                    >
 
                                         <td>{task.cleaning_id}</td>
                                         <td>{task.customer_name}</td>

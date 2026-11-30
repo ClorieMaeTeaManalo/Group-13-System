@@ -1,0 +1,54 @@
+
+.staff-cleaning-notifications {
+    width: 100%;
+    padding: 20px;
+}
+
+.staff-cleaning-notifications h2 {
+    font-size: 24px;
+    margin-bottom: 20px;
+    color: #333;
+}
+
+.cleaning-notification-card {
+    display: block;
+    width: 100%;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-left: 5px solid #e74c3c;
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.cleaning-notification-card:hover {
+    background: #f5faff;
+    border-color: #3498db;
+    border-left: 5px solid #3498db;
+    transform: translateY(-2px);
+}
+
+.cleaning-notification-card h3 {
+    font-size: 18px;
+    margin: 0 0 10px;
+    color: #333;
+}
+
+.cleaning-notification-card p {
+    font-size: 14px;
+    color: #555;
+    margin: 8px 0;
+}
+
+.notification-click-label {
+    display: block;
+    margin-top: 12px;
+    color: #2980b9;
+    font-size: 13px;
+    font-weight: bold;
+}
