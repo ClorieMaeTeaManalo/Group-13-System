@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import "./CustomerRegistration.css";
 import beachImage from "../../assets/bella-beach.jpg";
@@ -13,19 +12,16 @@ function CustomerRegistration({ onBackToLogin, onRegisterSuccess }) {
     password: ""
   });
 
-  // Store registered customer information
   const [pendingCustomer, setPendingCustomer] = useState(null);
-
-  // Store OTP input
   const [otp, setOtp] = useState("");
-
-  // Control registration and verification page
   const [showOTPForm, setShowOTPForm] = useState(false);
 
-  // Store response messages and loading status
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("");
   const [loading, setLoading] = useState(false);
+
+  // Show or hide password
+  const [showPassword, setShowPassword] = useState(false);
 
   // Update registration form values
   const handleChange = (e) => {
@@ -35,15 +31,32 @@ function CustomerRegistration({ onBackToLogin, onRegisterSuccess }) {
     });
   };
 
+  // Accept only 11-digit Philippine mobile numbers starting with 09
+  const handleContactNumberChange = (e) => {
+    const value = e.target.value.replace(/\D/g, "").slice(0, 11);
+
+    setFormData({
+      ...formData,
+      contact_number: value
+    });
+  };
+
   // Submit customer registration
   const handleRegister = async (e) => {
     e.preventDefault();
 
     setMessage("");
+
+    // Validate Philippine mobile number
+    if (!/^09\d{9}$/.test(formData.contact_number)) {
+      setMessage("Please enter a valid 11-digit mobile number starting with 09.");
+      setMessageType("error");
+      return;
+    }
+
     setLoading(true);
 
     try {
-      // Send registration data to backend
       const response = await fetch(
         "http://localhost:3000/api/customers/register",
         {
@@ -55,27 +68,21 @@ function CustomerRegistration({ onBackToLogin, onRegisterSuccess }) {
         }
       );
 
-      // Read backend response
       const data = await response.json();
 
-      // Display registration errors
       if (!response.ok) {
         setMessage(data.message || "Registration failed.");
         setMessageType("error");
         return;
       }
 
-      // Store registered customer information
       setPendingCustomer(data.data);
-
-      // Display OTP verification form
       setShowOTPForm(true);
 
       setMessage("A verification code has been sent to your email.");
       setMessageType("success");
 
     } catch (error) {
-      // Handle connection errors
       setMessage("Unable to connect to the server.");
       setMessageType("error");
 
@@ -92,7 +99,6 @@ function CustomerRegistration({ onBackToLogin, onRegisterSuccess }) {
     setLoading(true);
 
     try {
-      // Send OTP to backend for verification
       const response = await fetch(
         "http://localhost:3000/api/customers/verify-otp",
         {
@@ -107,24 +113,19 @@ function CustomerRegistration({ onBackToLogin, onRegisterSuccess }) {
         }
       );
 
-      // Read backend response
       const data = await response.json();
 
-      // Display verification errors
       if (!response.ok) {
         setMessage(data.message || "OTP verification failed.");
         setMessageType("error");
         return;
       }
 
-      // Display successful verification
-window.alert("Email verified successfully! Please log in to continue.");
+      window.alert("Email verified successfully! Please log in to continue.");
 
-// Return to login page
-onBackToLogin();
+      onBackToLogin();
 
     } catch (error) {
-      // Handle connection errors
       setMessage("Unable to connect to the server.");
       setMessageType("error");
 
@@ -185,20 +186,17 @@ onBackToLogin();
                   required
                 />
 
-                {/* Display verification message */}
                 {message && (
                   <p className={`customer-register-message ${messageType}`}>
                     {message}
                   </p>
                 )}
 
-                {/* Verify OTP */}
                 <button type="submit" disabled={loading || otp.length !== 6}>
                   {loading ? "Verifying..." : "Verify Email"}
                 </button>
 
               </form>
-
             </>
           ) : (
             <>
@@ -233,28 +231,73 @@ onBackToLogin();
                   required
                 />
 
-                <label>Contact Number</label>
+                <label>Mobile Number</label>
                 <input
                   type="tel"
                   name="contact_number"
-                  placeholder="Enter your contact number"
+                  placeholder="09XXXXXXXXX"
                   value={formData.contact_number}
-                  onChange={handleChange}
+                  onChange={handleContactNumberChange}
+                  inputMode="numeric"
+                  pattern="09[0-9]{9}"
+                  maxLength={11}
+                  minLength={11}
+                  title="Enter an 11-digit Philippine mobile number starting with 09."
                   autoComplete="off"
                   required
                 />
 
                 <label>Password</label>
-                <input
-                  type="password"
-                  name="password"
-                  placeholder="At least 8 characters and 1 special character"
-                  value={formData.password}
-                  onChange={handleChange}
-                  autoComplete="new-password"
-                  minLength={8}
-                  required
-                />
+
+                <div className="customer-password-wrapper">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    name="password"
+                    placeholder="At least 8 characters and 1 special character"
+                    value={formData.password}
+                    onChange={handleChange}
+                    autoComplete="new-password"
+                    minLength={8}
+                    required
+                  />
+
+                  <button
+                    type="button"
+                    className="customer-password-toggle"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? (
+                      // Password visible - open eye
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                    ) : (
+                      // Password hidden - crossed eye
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M3 3l18 18" />
+                        <path d="M10.6 10.6a2 2 0 002.8 2.8" />
+                        <path d="M9.9 5.2A10.8 10.8 0 0112 5c5 0 8.5 5 9 7" />
+                        <path d="M6.2 6.2C4 7.6 2.4 10 2 12c.5 2 4 7 10 7" />
+                      </svg>
+                    )}
+                  </button>
+                </div>
 
                 {/* Display registration message */}
                 {message && (

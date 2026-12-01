@@ -12,6 +12,7 @@ function Home({
   onOpenReservation,
   onOpenReservationHistory,
   onOpenProfile,
+  onOpenPayment,
   onLogout
 }) {
 
@@ -87,6 +88,13 @@ const rooms = [
     >
       My Profile
     </button>
+
+    <button
+  className="home-login-button"
+  onClick={onOpenPayment}
+>
+  Payment Information
+</button>
 
     <button
       className="home-login-button"
