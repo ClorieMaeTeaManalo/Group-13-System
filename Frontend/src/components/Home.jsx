@@ -1,30 +1,53 @@
-
 import React from "react";
 import "./Home.css";
+import deluxeRoom from "../assets/deluxe-room.png";
+import standardRoom from "../assets/standard-room.png";
+import bambooRoom from "../assets/bamboo-room.png";
+import familyBungalow from "../assets/family-bungalow.png";
+import seaViewRoom from "../assets/sea-view-room.png";
 
-function Home({ onOpenLogin }) {
-  const rooms = [
-    {
-      name: "Deluxe Room",
-      description: "A comfortable room for a relaxing stay."
-    },
-    {
-      name: "Standard Room",
-      description: "A cozy accommodation for your beach getaway."
-    },
-    {
-      name: "Bamboo Room",
-      description: "Enjoy a simple and relaxing resort experience."
-    },
-    {
-      name: "Family Bungalow House",
-      description: "A spacious option for families and groups."
-    },
-    {
-      name: "Seaview Room",
-      description: "Enjoy the beautiful view of the sea."
-    }
-  ];
+function Home({
+  onOpenLogin,
+  customer,
+  onOpenReservation,
+  onOpenReservationHistory,
+  onOpenProfile,
+  onLogout
+}) {
+
+const rooms = [
+  {
+    name: "Deluxe Room",
+    description: "A comfortable room for a relaxing stay. Good for 2 pax with 1 room. Air-conditioned with hot and cold shower.",
+    image: deluxeRoom,
+    price: 4500
+  },
+  {
+    name: "Standard Room",
+    description: "A cozy accommodation for your beach getaway. Good for 3 pax with air-conditioned room and hot and cold shower.",
+    image: standardRoom,
+    price: 4500
+  },
+  {
+    name: "Bamboo Room",
+    description: "Enjoy a simple and relaxing resort experience. Good for 2 pax with air-conditioned room and hot and cold shower.",
+    image: bambooRoom,
+    price: 4500
+  },
+  {
+    name: "Family Bungalow House",
+    description: "A spacious option for families and groups. Good for 6 pax with 2 rooms. Air-conditioned with hot and cold shower, refrigerator, and kitchen.",
+    image: familyBungalow,
+    price: 7500
+  },
+  {
+    name: "Seaview Room",
+    description: "Enjoy the beautiful view of the sea. Good for 6 pax with air-conditioning. No CR (Public CR available).",
+    image: seaViewRoom,
+    price: 5500
+  }
+];
+
 
   const activities = [
     "Floating Raft (Balsa)",
@@ -33,6 +56,11 @@ function Home({ onOpenLogin }) {
     "Banana Boat",
     "Billiards and Darts"
   ];
+
+  // Direct customers to reservation; guests to login
+  const handleBooking = customer
+    ? onOpenReservation
+    : onOpenLogin;
 
   return (
     <main className="home-page">
@@ -51,12 +79,30 @@ function Home({ onOpenLogin }) {
           <a href="#activities">Activities</a>
           <a href="#contact">Contact</a>
 
-          <button
-            className="home-login-button"
-            onClick={onOpenLogin}
-          >
-            Login
-          </button>
+        {customer ? (
+  <>
+    <button
+      className="home-login-button"
+      onClick={onOpenProfile}
+    >
+      My Profile
+    </button>
+
+    <button
+      className="home-login-button"
+      onClick={onLogout}
+    >
+      Logout
+    </button>
+  </>
+) : (
+  <button
+    className="home-login-button"
+    onClick={onOpenLogin}
+  >
+    Login
+  </button>
+)}
         </nav>
       </header>
 
@@ -79,7 +125,7 @@ function Home({ onOpenLogin }) {
 
             <button
               className="home-book-button"
-              onClick={onOpenLogin}
+              onClick={handleBooking}
             >
               Reserve Your Stay
             </button>
@@ -113,21 +159,35 @@ function Home({ onOpenLogin }) {
         </div>
 
         <div className="home-room-grid">
-          {rooms.map((room, index) => (
-            <article className="home-room-card" key={index}>
-              <div className="home-room-number">
-                0{index + 1}
-              </div>
+         {rooms.map((room, index) => (
+  <article className="home-room-card" key={index}>
+    <div className="home-room-number">
+      0{index + 1}
+    </div>
 
-              <h3>{room.name}</h3>
+    {room.image && (
+      <div className="home-room-image">
+        <img
+          src={room.image}
+          alt={room.name}
+        />
+      </div>
+    )}
 
-              <p>{room.description}</p>
+    <h3>{room.name}</h3>
 
-              <button onClick={onOpenLogin}>
-                Book This Room
-              </button>
-            </article>
-          ))}
+    <p>{room.description}</p>
+    <div className="home-room-price">
+  <span>ROOM RATE</span>
+  <strong>₱{room.price.toLocaleString("en-PH")}</strong>
+  <small>Per Night</small>
+</div>
+
+    <button onClick={handleBooking}>
+      Book This Room
+    </button>
+  </article>
+))}
         </div>
       </section>
 
@@ -146,7 +206,7 @@ function Home({ onOpenLogin }) {
 
         <button
           className="home-book-button"
-          onClick={onOpenLogin}
+          onClick={handleBooking}
         >
           Check Reservation
         </button>
@@ -197,9 +257,7 @@ function Home({ onOpenLogin }) {
           <h2>Plan Your Visit Today</h2>
         </div>
 
-        <p>
-          Bella Beach Resort
-        </p>
+        <p>Bella Beach Resort</p>
 
         <p>
           Ligtasin, Luyahan, Lian, Batangas 4216
@@ -211,7 +269,7 @@ function Home({ onOpenLogin }) {
 
         <button
           className="home-book-button"
-          onClick={onOpenLogin}
+          onClick={handleBooking}
         >
           Book Your Stay
         </button>
@@ -221,9 +279,7 @@ function Home({ onOpenLogin }) {
       <footer className="home-footer">
         <h3>Bella Beach Resort</h3>
 
-        <p>
-          Lian, Batangas, Philippines
-        </p>
+        <p>Lian, Batangas, Philippines</p>
 
         <p>
           © 2026 Bella Beach Resort Management System

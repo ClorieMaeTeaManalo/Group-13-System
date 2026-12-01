@@ -96,3 +96,156 @@
     margin: 8px 0;
   }
 }
+
+/* Customer Reservation Records */
+.customer-reservations {
+  margin-top: 40px;
+  padding: 25px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+.customer-reservations h2 {
+  color: #174B3A;
+  margin-bottom: 8px;
+}
+
+.customer-reservations p {
+  color: #555;
+}
+
+/* Reservation Table */
+.customer-reservation-table-container {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 20px;
+}
+
+.customer-reservation-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.customer-reservation-table th,
+.customer-reservation-table td {
+  padding: 13px;
+  border-bottom: 1px solid #ddd;
+}
+
+.customer-reservation-table th {
+  background: #174B3A;
+  color: white;
+}
+
+.customer-reservation-table button {
+  padding: 8px 12px;
+  margin: 3px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.customer-reservation-table button:first-child {
+  background: #174B3A;
+  color: white;
+}
+
+.customer-reservation-table button:last-child {
+  background: #C0392B;
+  color: white;
+}
+
+/* Reservation Status */
+.reservation-status {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+  text-transform: capitalize;
+}
+
+.reservation-status.pending {
+  background: #FFF1C2;
+  color: #8A6500;
+}
+
+.reservation-status.confirmed {
+  background: #D8F3DC;
+  color: #216B35;
+}
+
+.reservation-status.cancelled {
+  background: #FADBD8;
+  color: #A93226;
+}
+
+.reservation-status.completed {
+  background: #DCE6F1;
+  color: #24476B;
+}
+
+/* Success and Error Messages */
+.reservation-success {
+  background: #D8F3DC;
+  color: #216B35 !important;
+  padding: 12px;
+  border-radius: 6px;
+}
+
+.reservation-error {
+  background: #FADBD8;
+  color: #C0392B !important;
+  padding: 12px;
+  border-radius: 6px;
+}
+
+/* Reservation Update Form */
+.reservation-update-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 600px;
+  margin: 30px auto;
+  padding: 22px;
+  background: #F4F5EF;
+  border-radius: 10px;
+}
+
+.reservation-update-form h3 {
+  color: #174B3A;
+}
+
+.reservation-update-form label {
+  font-weight: bold;
+}
+
+.reservation-update-form input,
+.reservation-update-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+.reservation-update-form button {
+  padding: 12px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.reservation-update-form button[type="submit"] {
+  background: #174B3A;
+  color: white;
+}
+
+.reservation-update-form button[type="button"] {
+  background: #E5E7E2;
+  color: #333;
+}
