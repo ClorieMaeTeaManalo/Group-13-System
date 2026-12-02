@@ -165,15 +165,19 @@ const [showPassword, setShowPassword] = useState(false);
   aria-label={showPassword ? 'Hide password' : 'Show password'}
 >
   {showPassword ? (
-    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2">
+    // Open eye - visible ang password
+    <svg viewBox="0 0 24 24" width="19" height="19"
+      fill="none" stroke="currentColor" strokeWidth="2">
       <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
       <circle cx="12" cy="12" r="3" />
-      <path d="M3 3l18 18" />
     </svg>
   ) : (
-    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
-      <circle cx="12" cy="12" r="3" />
+    // Closed eye - hidden ang password
+    <svg viewBox="0 0 24 24" width="19" height="19"
+      fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M3 3l18 18" />
+      <path d="M2 12s3.5-7 10-7 10 7 10 7" />
+      <path d="M22 12s-3.5 7-10 7-10-7-10-7" />
     </svg>
   )}
 </button>
