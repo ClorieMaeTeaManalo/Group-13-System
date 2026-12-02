@@ -73,6 +73,11 @@ function AdminDashboard({ onLogout }) {
   const [statusError, setStatusError] = useState('');
   const [statusLoading, setStatusLoading] = useState(null);
 
+  // Store payment verification messages
+const [paymentStatusMessage, setPaymentStatusMessage] = useState('');
+const [paymentStatusError, setPaymentStatusError] = useState('');
+const [paymentStatusLoading, setPaymentStatusLoading] = useState(null);
+
   // Store maintenance report records
   const [maintenanceReportList, setMaintenanceReportList] = useState([]);
   const [maintenanceReportLoading, setMaintenanceReportLoading] = useState(false);
@@ -357,6 +362,60 @@ function AdminDashboard({ onLogout }) {
       setStatusLoading(null);
     }
   };
+
+  // Verify or reject customer payment proof
+const handleUpdateReservationPayment = async (
+  reservationId,
+  paymentStatus
+) => {
+  let adminNote = '';
+
+  if (paymentStatus === 'rejected') {
+    adminNote = window.prompt('Enter reason for rejecting payment proof:');
+
+    if (adminNote === null) return;
+
+    if (!adminNote.trim()) {
+      setPaymentStatusError('Please enter a reason for rejection.');
+      return;
+    }
+  }
+
+  setPaymentStatusMessage('');
+  setPaymentStatusError('');
+  setPaymentStatusLoading(reservationId);
+
+  try {
+    const response = await fetch(
+      `http://localhost:3000/api/admin-dashboard/reservations/${reservationId}/payment`,
+      {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          paymentStatus,
+          adminNote
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || 'Failed to update payment.');
+    }
+
+    setPaymentStatusMessage(result.message);
+    await fetchReservations();
+
+  } catch (error) {
+    console.error('Payment Verification Error:', error);
+    setPaymentStatusError(error.message);
+  } finally {
+    setPaymentStatusLoading(null);
+  }
+};
 
   // Assign staff to a cleaning request
   const handleAssignStaff = async (cleaningId) => {
@@ -860,82 +919,152 @@ function AdminDashboard({ onLogout }) {
               <p className="staff-error">{statusError}</p>
             )}
 
+            {paymentStatusMessage && (
+  <p className="staff-success">{paymentStatusMessage}</p>
+)}
+
+{paymentStatusError && (
+  <p className="staff-error">{paymentStatusError}</p>
+)}
+
             {reservationLoading ? (
               <p>Loading reservation records...</p>
             ) : reservationError ? (
               <p>{reservationError}</p>
             ) : (
               <div className="reservation-table-wrapper">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Reservation ID</th>
-                      <th>Customer Name</th>
-                      <th>Email</th>
-                      <th>Contact Number</th>
-                      <th>Check-in</th>
-                      <th>Check-out</th>
-                      <th>Guests</th>
-                      <th>Special Requests</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
 
-                  <tbody>
-                    {reservationList.length === 0 ? (
-                      <tr>
-                        <td colSpan="9" style={{ textAlign: 'center' }}>
-                          No reservation records found.
-                        </td>
-                      </tr>
-                    ) : (
-                      reservationList.map((reservation) => (
-                        <tr key={reservation.reservation_id}>
-                          <td>{reservation.reservation_id}</td>
-                          <td>{reservation.customer_name}</td>
-                          <td>{reservation.customer_email}</td>
-                          <td>{reservation.contact_number}</td>
-                          <td>
-                            {new Date(
-                              reservation.check_in
-                            ).toLocaleDateString()}
-                          </td>
-                          <td>
-                            {new Date(
-                              reservation.check_out
-                            ).toLocaleDateString()}
-                          </td>
-                          <td>{reservation.guests}</td>
-                          <td>{reservation.special_requests || 'None'}</td>
-                          <td>
-                            <select
-                              value={reservation.status}
-                              onChange={(e) =>
-                                handleUpdateReservationStatus(
-                                  reservation.reservation_id,
-                                  e.target.value
-                                )
-                              }
-                              disabled={
-                                statusLoading === reservation.reservation_id
-                              }
-                            >
-                              <option value="pending">Pending</option>
-                              <option value="confirmed">Confirmed</option>
-                              <option value="cancelled">Cancelled</option>
-                              <option value="completed">Completed</option>
-                            </select>
+  <table>
+    <thead>
+      <tr>
+        <th>Reservation ID</th>
+        <th>Customer Name</th>
+        <th>Email</th>
+        <th>Contact Number</th>
+        <th>Check-in</th>
+        <th>Check-out</th>
+        <th>Guests</th>
+        <th>Special Requests</th>
+        <th>Reservation Status</th>
+        <th>Payment Status</th>
+        <th>Payment Proof</th>
+        <th>Payment Action</th>
+      </tr>
+    </thead>
 
-                            {statusLoading === reservation.reservation_id && (
-                              <p>Updating...</p>
-                            )}
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
+    <tbody>
+      {reservationList.length === 0 ? (
+        <tr>
+          <td colSpan="12" style={{ textAlign: 'center' }}>
+            No reservation records found.
+          </td>
+        </tr>
+      ) : (
+        reservationList.map((reservation) => (
+          <tr key={reservation.reservation_id}>
+            <td>{reservation.reservation_id}</td>
+            <td>{reservation.customer_name}</td>
+            <td>{reservation.customer_email}</td>
+            <td>{reservation.contact_number}</td>
+
+            <td>
+              {new Date(reservation.check_in).toLocaleDateString()}
+            </td>
+
+            <td>
+              {new Date(reservation.check_out).toLocaleDateString()}
+            </td>
+
+            <td>{reservation.guests}</td>
+            <td>{reservation.special_requests || 'None'}</td>
+
+            <td>
+              <select
+                value={reservation.status}
+                onChange={(e) =>
+                  handleUpdateReservationStatus(
+                    reservation.reservation_id,
+                    e.target.value
+                  )
+                }
+                disabled={
+                  statusLoading === reservation.reservation_id
+                }
+              >
+                <option value="pending">Pending</option>
+                <option value="confirmed">Confirmed</option>
+                <option value="cancelled">Cancelled</option>
+                <option value="completed">Completed</option>
+              </select>
+            </td>
+
+            <td>
+              {(reservation.payment_status || 'awaiting_payment')
+                .replace('_', ' ')}
+            </td>
+
+            <td>
+              {reservation.payment_proof ? (
+                <a
+  href={`http://localhost:3000/payment-proofs/${reservation.payment_proof}`}
+  target="_blank"
+  rel="noreferrer"
+>
+  View Payment Proof
+</a>
+              ) : (
+                'No proof uploaded'
+              )}
+            </td>
+
+            <td>
+              {reservation.payment_status === 'pending_verification' &&
+              reservation.payment_proof ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleUpdateReservationPayment(
+                        reservation.reservation_id,
+                        'paid'
+                      )
+                    }
+                    disabled={
+                      paymentStatusLoading === reservation.reservation_id
+                    }
+                  >
+                    Verify
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleUpdateReservationPayment(
+                        reservation.reservation_id,
+                        'rejected'
+                      )
+                    }
+                    disabled={
+                      paymentStatusLoading === reservation.reservation_id
+                    }
+                  >
+                    Reject
+                  </button>
+                </>
+              ) : (
+                'No action available'
+              )}
+
+              {paymentStatusLoading === reservation.reservation_id && (
+                <p>Updating...</p>
+              )}
+            </td>
+          </tr>
+        ))
+      )}
+    </tbody>
+  </table>
+</div>
             )}
           </div>
         )}

@@ -215,3 +215,35 @@ export const updateMaintenanceReportController = async (req, res) => {
     });
   }
 };
+
+// Verify or reject customer payment proof
+export const updateReservationPaymentStatus = async (req, res) => {
+  try {
+    const { reservationId } = req.params;
+    const { paymentStatus, adminNote } = req.body;
+
+    await adminDashboardService.updateReservationPaymentStatus(
+      reservationId,
+      paymentStatus,
+      adminNote
+    );
+
+    res.status(200).json({
+      success: true,
+      message: 'Payment status updated successfully!'
+    });
+
+  } catch (error) {
+    console.error('Update Payment Status Error:', error);
+
+    const statusCode =
+      error.message === 'Invalid reservation ID.' ||
+      error.message === 'Invalid payment status.' ? 400 :
+      error.message === 'Payment proof not found or already processed.' ? 404 : 500;
+
+    res.status(statusCode).json({
+      success: false,
+      message: error.message || 'Failed to update payment status.'
+    });
+  }
+};

@@ -135,3 +135,39 @@ export const updateMaintenanceReport = async (
 
   return true;
 };
+
+// Verify or reject customer payment proof
+export const updateReservationPaymentStatus = async (
+  reservationId,
+  paymentStatus,
+  adminNote
+) => {
+  // Check reservation ID
+  if (
+    !Number.isInteger(Number(reservationId)) ||
+    Number(reservationId) <= 0
+  ) {
+    throw new Error('Invalid reservation ID.');
+  }
+
+  // Only paid or rejected statuses are allowed
+  const allowedStatuses = ['paid', 'rejected'];
+
+  if (!allowedStatuses.includes(paymentStatus)) {
+    throw new Error('Invalid payment status.');
+  }
+
+  // Update payment status in the database
+  const updated =
+    await adminDashboardModel.updateReservationPaymentStatus(
+      Number(reservationId),
+      paymentStatus,
+      typeof adminNote === 'string' ? adminNote.trim() : null
+    );
+
+  if (!updated) {
+    throw new Error('Payment proof not found or already processed.');
+  }
+
+  return true;
+};

@@ -32,25 +32,44 @@ export const getDashboardSummary = async () => {
   };
 };
 
-// Get all reservation records with customer information
+// Get all reservation records with customer and payment information
 export const getAllReservations = async () => {
   const [reservations] = await pool.query(`
     SELECT
-      reservations.reservation_id,
-      reservations.customer_id,
-      customers.name AS customer_name,
-      customers.email AS customer_email,
-      customers.contact_number,
-      reservations.check_in,
-      reservations.check_out,
-      reservations.guests,
-      reservations.special_requests,
-      reservations.status,
-      reservations.created_at
-    FROM reservations
-    INNER JOIN customers
-      ON reservations.customer_id = customers.customer_id
-    ORDER BY reservations.created_at DESC
+      r.reservation_id,
+      r.customer_id,
+      c.name AS customer_name,
+      c.email AS customer_email,
+      c.contact_number,
+      r.check_in,
+      r.check_out,
+      r.guests,
+      r.special_requests,
+      r.status,
+      r.created_at,
+
+      rp.payment_id,
+      rp.payment_proof,
+
+      CASE
+        WHEN r.status = 'confirmed'
+        THEN COALESCE(rp.payment_status, 'awaiting_payment')
+        ELSE 'not_applicable'
+      END AS payment_status,
+
+      rp.admin_note,
+      rp.uploaded_at,
+      rp.verified_at
+
+    FROM reservations r
+
+    INNER JOIN customers c
+      ON r.customer_id = c.customer_id
+
+    LEFT JOIN reservation_payments rp
+      ON r.reservation_id = rp.reservation_id
+
+    ORDER BY r.created_at DESC
   `);
 
   return reservations;
@@ -233,6 +252,30 @@ export const updateMaintenanceReport = async (
        END
      WHERE maintenance_id = ?`,
     [status, adminNotes, status, maintenanceId]
+  );
+
+  return result.affectedRows > 0;
+};
+
+// Verify or reject customer payment proof
+export const updateReservationPaymentStatus = async (
+  reservationId,
+  paymentStatus,
+  adminNote
+) => {
+  const [result] = await pool.query(
+    `UPDATE reservation_payments
+     SET
+       payment_status = ?,
+       admin_note = ?,
+       verified_at = CASE
+         WHEN ? = 'paid' THEN NOW()
+         ELSE NULL
+       END
+     WHERE reservation_id = ?
+       AND payment_status = 'pending_verification'
+       AND payment_proof IS NOT NULL`,
+    [paymentStatus, adminNote, paymentStatus, reservationId]
   );
 
   return result.affectedRows > 0;
