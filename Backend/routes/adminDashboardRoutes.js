@@ -5,6 +5,7 @@ import {
   updateReservationStatus,
   getAllCleaningRequests,
   assignStaffToCleaningRequestController,
+  updateCleaningDescriptionController,
   getAllMaintenanceReports,
   updateMaintenanceReportController
 } from '../controllers/adminDashboardController.js';
@@ -27,6 +28,12 @@ router.get('/cleaning-requests', getAllCleaningRequests);
 router.patch(
   '/cleaning-requests/:cleaningId/assign',
   assignStaffToCleaningRequestController
+);
+
+// Update cleaning task description
+router.patch(
+  '/cleaning-requests/:cleaningId/description',
+  updateCleaningDescriptionController
 );
 
 // Get all maintenance reports
