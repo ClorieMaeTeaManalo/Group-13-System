@@ -79,6 +79,31 @@ export const assignStaffToCleaningRequest = async (cleaningId, staffId) => {
   return true;
 };
 
+// Update cleaning task description
+export const updateCleaningDescription = async (
+  cleaningId,
+  description
+) => {
+  if (!Number.isInteger(Number(cleaningId)) || Number(cleaningId) <= 0) {
+    throw new Error('Invalid cleaning request ID.');
+  }
+
+  if (typeof description !== 'string' || !description.trim()) {
+    throw new Error('Cleaning description is required.');
+  }
+
+  const updated = await adminDashboardModel.updateCleaningDescription(
+    Number(cleaningId),
+    description.trim()
+  );
+
+  if (!updated) {
+    throw new Error('Cleaning request not found.');
+  }
+
+  return true;
+};
+
 // Get all maintenance reports
 export const getAllMaintenanceReports = async () => {
   return await adminDashboardModel.getAllMaintenanceReports();

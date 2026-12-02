@@ -166,6 +166,31 @@ export const assignStaffToCleaningRequest = async (cleaningId, staffId) => {
 };
 
 
+// Update the cleaning task description
+export const updateCleaningDescription = async (
+  cleaningId,
+  description
+) => {
+
+  // Check if the cleaning request exists
+  const [cleaningRows] = await pool.query(
+    'SELECT cleaning_id FROM cleaning_reports WHERE cleaning_id = ?',
+    [cleaningId]
+  );
+
+  if (cleaningRows.length === 0) {
+    return false;
+  }
+
+  // Save the updated cleaning description
+  await pool.query(
+    'UPDATE cleaning_reports SET description = ? WHERE cleaning_id = ?',
+    [description, cleaningId]
+  );
+
+  return true;
+};
+
 // Get all maintenance reports submitted by staff
 export const getAllMaintenanceReports = async () => {
 

@@ -127,6 +127,43 @@ export const assignStaffToCleaningRequestController = async (req, res) => {
   }
 };
 
+
+ // Update cleaning task description
+export const updateCleaningDescriptionController = async (req, res) => {
+  try {
+    // Get cleaning request ID from URL
+    const { cleaningId } = req.params;
+
+    // Get description from request body
+    const { description } = req.body;
+
+    // Send data to the service
+    await adminDashboardService.updateCleaningDescription(
+      cleaningId,
+      description
+    );
+
+    // Send success response
+    res.status(200).json({
+      success: true,
+      message: 'Cleaning description updated successfully!'
+    });
+
+  } catch (error) {
+    console.error('Update Cleaning Description Error:', error);
+
+    const statusCode =
+      error.message === 'Cleaning request not found.' ? 404 :
+      error.message === 'Invalid cleaning request ID.' ||
+      error.message === 'Cleaning description is required.' ? 400 : 500;
+
+    res.status(statusCode).json({
+      success: false,
+      message: error.message || 'Failed to update cleaning description.'
+    });
+  }
+};
+
 // Get all maintenance reports
 export const getAllMaintenanceReports = async (req, res) => {
   try {

@@ -1,0 +1,10 @@
+# Ignore installed packages
+node_modules/
+Backend/node_modules/
+Frontend/node_modules/
+
+# Ignore environment variables
+.env
+
+# Ignore uploaded files
+Backend/uploads/

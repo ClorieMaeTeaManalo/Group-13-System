@@ -62,6 +62,12 @@ function AdminDashboard({ onLogout }) {
   const [assignError, setAssignError] = useState('');
   const [assignLoading, setAssignLoading] = useState(null);
 
+  // Store cleaning description update values
+  const [cleaningDescription, setCleaningDescription] = useState({});
+  const [descriptionMessage, setDescriptionMessage] = useState('');
+  const [descriptionError, setDescriptionError] = useState('');
+  const [descriptionLoading, setDescriptionLoading] = useState(null);
+
   // Store reservation status update messages
   const [statusMessage, setStatusMessage] = useState('');
   const [statusError, setStatusError] = useState('');
@@ -76,20 +82,20 @@ function AdminDashboard({ onLogout }) {
   const [selectedMaintenanceReport, setSelectedMaintenanceReport] = useState(null);
 
   // Store maintenance report update values
-const [maintenanceStatus, setMaintenanceStatus] = useState('pending');
-const [maintenanceNotes, setMaintenanceNotes] = useState('');
-const [maintenanceUpdateMessage, setMaintenanceUpdateMessage] = useState('');
-const [maintenanceUpdateError, setMaintenanceUpdateError] = useState('');
-const [maintenanceUpdateLoading, setMaintenanceUpdateLoading] = useState(false);
+  const [maintenanceStatus, setMaintenanceStatus] = useState('pending');
+  const [maintenanceNotes, setMaintenanceNotes] = useState('');
+  const [maintenanceUpdateMessage, setMaintenanceUpdateMessage] = useState('');
+  const [maintenanceUpdateError, setMaintenanceUpdateError] = useState('');
+  const [maintenanceUpdateLoading, setMaintenanceUpdateLoading] = useState(false);
 
-// Payment Information states
-const [paymentInfo, setPaymentInfo] = useState([]);
-const [paymentMethod, setPaymentMethod] = useState('GCash');
-const [accountName, setAccountName] = useState('');
-const [accountNumber, setAccountNumber] = useState('');
-const [qrImage, setQrImage] = useState(null);
-const [paymentMessage, setPaymentMessage] = useState('');
-const [paymentError, setPaymentError] = useState('');
+  // Payment Information states
+  const [paymentInfo, setPaymentInfo] = useState([]);
+  const [paymentMethod, setPaymentMethod] = useState('GCash');
+  const [accountName, setAccountName] = useState('');
+  const [accountNumber, setAccountNumber] = useState('');
+  const [qrImage, setQrImage] = useState(null);
+  const [paymentMessage, setPaymentMessage] = useState('');
+  const [paymentError, setPaymentError] = useState('');
 
   // Count cleaning requests based on their status
   const pendingCleaningCount = cleaningRequestList.filter(
@@ -104,17 +110,17 @@ const [paymentError, setPaymentError] = useState('');
     (request) => request.status === 'completed'
   ).length;
   // Count maintenance reports based on their status
-const pendingMaintenanceCount = maintenanceReportList.filter(
-  (report) => report.status === 'pending'
-).length;
+  const pendingMaintenanceCount = maintenanceReportList.filter(
+    (report) => report.status === 'pending'
+  ).length;
 
-const inProgressMaintenanceCount = maintenanceReportList.filter(
-  (report) => report.status === 'in_progress'
-).length;
+  const inProgressMaintenanceCount = maintenanceReportList.filter(
+    (report) => report.status === 'in_progress'
+  ).length;
 
-const resolvedMaintenanceCount = maintenanceReportList.filter(
-  (report) => report.status === 'resolved'
-).length;
+  const resolvedMaintenanceCount = maintenanceReportList.filter(
+    (report) => report.status === 'resolved'
+  ).length;
 
   // Filter staff accounts by name or email
   const filteredStaff = staffList.filter(
@@ -252,67 +258,67 @@ const resolvedMaintenanceCount = maintenanceReportList.filter(
   };
 
   // Get saved resort payment information
-const fetchPaymentInfo = async () => {
-  try {
-    const response = await fetch('http://localhost:3000/api/payment');
-    const result = await response.json();
+  const fetchPaymentInfo = async () => {
+    try {
+      const response = await fetch('http://localhost:3000/api/payment');
+      const result = await response.json();
 
-    if (!response.ok || !result.success) {
-      throw new Error('Failed to load payment information.');
+      if (!response.ok || !result.success) {
+        throw new Error('Failed to load payment information.');
+      }
+
+      setPaymentInfo(result.data);
+
+    } catch (error) {
+      console.error('Fetch Payment Information Error:', error);
+      setPaymentError(error.message);
+    }
+  };
+
+  // Save or update resort payment information
+  const handleSavePaymentInfo = async (e) => {
+    e.preventDefault();
+
+    setPaymentMessage('');
+    setPaymentError('');
+
+    // Prepare the payment information
+    const formData = new FormData();
+
+    formData.append('paymentMethod', paymentMethod);
+    formData.append('accountName', accountName);
+    formData.append('accountNumber', accountNumber);
+
+    // Add QR image only if a new image was selected
+    if (qrImage) {
+      formData.append('qrImage', qrImage);
     }
 
-    setPaymentInfo(result.data);
+    try {
+      const response = await fetch('http://localhost:3000/api/payment', {
+        method: 'POST',
+        body: formData
+      });
 
-  } catch (error) {
-    console.error('Fetch Payment Information Error:', error);
-    setPaymentError(error.message);
-  }
-};
+      const result = await response.json();
 
-// Save or update resort payment information
-const handleSavePaymentInfo = async (e) => {
-  e.preventDefault();
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message || 'Failed to save payment information.'
+        );
+      }
 
-  setPaymentMessage('');
-  setPaymentError('');
+      setPaymentMessage(result.message);
+      setQrImage(null);
 
-  // Prepare the payment information
-  const formData = new FormData();
+      // Refresh the saved payment information
+      await fetchPaymentInfo();
 
-  formData.append('paymentMethod', paymentMethod);
-  formData.append('accountName', accountName);
-  formData.append('accountNumber', accountNumber);
-
-  // Add QR image only if a new image was selected
-  if (qrImage) {
-    formData.append('qrImage', qrImage);
-  }
-
-  try {
-    const response = await fetch('http://localhost:3000/api/payment', {
-      method: 'POST',
-      body: formData
-    });
-
-    const result = await response.json();
-
-    if (!response.ok || !result.success) {
-      throw new Error(
-        result.message || 'Failed to save payment information.'
-      );
+    } catch (error) {
+      console.error('Save Payment Information Error:', error);
+      setPaymentError(error.message);
     }
-
-    setPaymentMessage(result.message);
-    setQrImage(null);
-
-    // Refresh the saved payment information
-    await fetchPaymentInfo();
-
-  } catch (error) {
-    console.error('Save Payment Information Error:', error);
-    setPaymentError(error.message);
-  }
-};
+  };
 
   // Update reservation status
   const handleUpdateReservationStatus = async (reservationId, status) => {
@@ -397,60 +403,118 @@ const handleSavePaymentInfo = async (e) => {
       setAssignLoading(null);
     }
   };
-  // Update maintenance report status and admin notes
-const handleUpdateMaintenanceReport = async () => {
-  if (!selectedMaintenanceReport) return;
 
-  setMaintenanceUpdateMessage('');
-  setMaintenanceUpdateError('');
-  setMaintenanceUpdateLoading(true);
+  // Update cleaning task description
+  const handleUpdateCleaningDescription = async (cleaningId) => {
+    const description = cleaningDescription[cleaningId];
 
-  try {
-    const response = await fetch(
-      `http://localhost:3000/api/admin-dashboard/maintenance-reports/${selectedMaintenanceReport.maintenance_id}`,
-      {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          status: maintenanceStatus,
-          adminNotes: maintenanceNotes
-        })
-      }
-    );
-
-    const result = await response.json();
-
-    if (!response.ok || !result.success) {
-      throw new Error(
-        result.message || 'Failed to update maintenance report.'
-      );
+    // Check if description is empty
+    if (!description || !description.trim()) {
+      setDescriptionError('Please enter a cleaning description.');
+      setDescriptionMessage('');
+      return;
     }
 
-    setMaintenanceUpdateMessage('Maintenance report updated successfully!');
+    setDescriptionMessage('');
+    setDescriptionError('');
+    setDescriptionLoading(cleaningId);
 
-    // Refresh maintenance reports after updating
-    await fetchMaintenanceReports();
+    try {
+      const response = await fetch(
+        `http://localhost:3000/api/admin-dashboard/cleaning-requests/${cleaningId}/description`,
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            description: description.trim()
+          })
+        }
+      );
 
-    // Update the selected report details
-    setSelectedMaintenanceReport((previousReport) => ({
-      ...previousReport,
-      status: maintenanceStatus,
-      admin_notes: maintenanceNotes,
-      resolved_at:
-        maintenanceStatus === 'resolved'
-          ? new Date().toISOString()
-          : null
-    }));
+      const result = await response.json();
 
-  } catch (error) {
-    console.error('Update Maintenance Report Error:', error);
-    setMaintenanceUpdateError(error.message);
-  } finally {
-    setMaintenanceUpdateLoading(false);
-  }
-};
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message || 'Failed to update cleaning description.'
+        );
+      }
+
+      setDescriptionMessage('Cleaning description updated successfully!');
+
+      // Refresh cleaning requests after updating
+      await fetchCleaningRequests();
+
+      // Keep the saved description in the textarea
+      setCleaningDescription((previousDescriptions) => ({
+        ...previousDescriptions,
+        [cleaningId]: description.trim()
+      }));
+
+    } catch (error) {
+      console.error('Update Cleaning Description Error:', error);
+      setDescriptionError(error.message);
+
+    } finally {
+      setDescriptionLoading(null);
+    }
+  };
+
+  // Update maintenance report status and admin notes
+  const handleUpdateMaintenanceReport = async () => {
+    if (!selectedMaintenanceReport) return;
+
+    setMaintenanceUpdateMessage('');
+    setMaintenanceUpdateError('');
+    setMaintenanceUpdateLoading(true);
+
+    try {
+      const response = await fetch(
+        `http://localhost:3000/api/admin-dashboard/maintenance-reports/${selectedMaintenanceReport.maintenance_id}`,
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            status: maintenanceStatus,
+            adminNotes: maintenanceNotes
+          })
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message || 'Failed to update maintenance report.'
+        );
+      }
+
+      setMaintenanceUpdateMessage('Maintenance report updated successfully!');
+
+      // Refresh maintenance reports after updating
+      await fetchMaintenanceReports();
+
+      // Update the selected report details
+      setSelectedMaintenanceReport((previousReport) => ({
+        ...previousReport,
+        status: maintenanceStatus,
+        admin_notes: maintenanceNotes,
+        resolved_at:
+          maintenanceStatus === 'resolved'
+            ? new Date().toISOString()
+            : null
+      }));
+
+    } catch (error) {
+      console.error('Update Maintenance Report Error:', error);
+      setMaintenanceUpdateError(error.message);
+    } finally {
+      setMaintenanceUpdateLoading(false);
+    }
+  };
 
   // Fetch records when an admin page is opened
   useEffect(() => {
@@ -478,10 +542,10 @@ const handleUpdateMaintenanceReport = async () => {
     }
 
     if (activePage === 'Payment Information') {
-  fetchPaymentInfo();
-  setPaymentMessage('');
-  setPaymentError('');
-}
+      fetchPaymentInfo();
+      setPaymentMessage('');
+      setPaymentError('');
+    }
   }, [activePage]);
 
   // Open delete confirmation modal
@@ -571,24 +635,24 @@ const handleUpdateMaintenanceReport = async () => {
   return (
     <div className="admin-layout">
       <AdminSidebar
-  activePage={activePage}
-  onPageChange={setActivePage}
-  onLogout={onLogout}
-/>
+        activePage={activePage}
+        onPageChange={setActivePage}
+        onLogout={onLogout}
+      />
 
       <main
         className="admin-content"
         style={
           activePage === 'Staff Accounts' ||
-activePage === 'Reservations' ||
-activePage === 'Cleaning Requests' ||
-activePage === 'Maintenance Reports'
+            activePage === 'Reservations' ||
+            activePage === 'Cleaning Requests' ||
+            activePage === 'Maintenance Reports'
             ? {
-                backgroundImage: `linear-gradient(rgba(247, 240, 228, 0.25), rgba(247, 240, 228, 0.25)), url(${backgroundImage})`,
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-                backgroundAttachment: 'fixed'
-              }
+              backgroundImage: `linear-gradient(rgba(247, 240, 228, 0.25), rgba(247, 240, 228, 0.25)), url(${backgroundImage})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              backgroundAttachment: 'fixed'
+            }
             : {}
         }
       >
@@ -879,9 +943,9 @@ activePage === 'Maintenance Reports'
         {/* Display Cleaning Requests Page */}
         {activePage === 'Cleaning Requests' && (
           <div
-  className="cleaning-management-page beach-background-page"
-  style={{ '--beach-background': `url(${backgroundImage})` }}
->
+            className="cleaning-management-page beach-background-page"
+            style={{ '--beach-background': `url(${backgroundImage})` }}
+          >
             <div className="cleaning-page-header">
               <h1>Cleaning Requests</h1>
               <p>Monitor cleaning requests for completed reservations.</p>
@@ -933,6 +997,15 @@ activePage === 'Maintenance Reports'
 
             {assignError && (
               <p className="staff-error">{assignError}</p>
+            )}
+
+            {/* Cleaning Description Update Messages */}
+            {descriptionMessage && (
+              <p className="staff-success">{descriptionMessage}</p>
+            )}
+
+            {descriptionError && (
+              <p className="staff-error">{descriptionError}</p>
             )}
 
             {cleaningRequestLoading ? (
@@ -1021,10 +1094,38 @@ activePage === 'Maintenance Reports'
                           </button>
                         </div>
 
-                        <p>
-                          <strong>Description:</strong>{' '}
-                          {request.description || 'None'}
-                        </p>
+                        {/* Edit Cleaning Description */}
+                        <div className="cleaning-description-section">
+                          <label>Cleaning Instructions:</label>
+
+                          <textarea
+                            rows="4"
+                            placeholder="Type cleaning instructions here..."
+                            value={
+                              cleaningDescription[request.cleaning_id] !== undefined
+                                ? cleaningDescription[request.cleaning_id]
+                                : request.description || ''
+                            }
+                            onChange={(e) =>
+                              setCleaningDescription({
+                                ...cleaningDescription,
+                                [request.cleaning_id]: e.target.value
+                              })
+                            }
+                          />
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleUpdateCleaningDescription(request.cleaning_id)
+                            }
+                            disabled={descriptionLoading === request.cleaning_id}
+                          >
+                            {descriptionLoading === request.cleaning_id
+                              ? 'Saving...'
+                              : 'Save Description'}
+                          </button>
+                        </div>
                         <p>
                           <strong>Status:</strong>{' '}
                           {request.status.replace('_', ' ')}
@@ -1033,8 +1134,8 @@ activePage === 'Maintenance Reports'
                           <strong>Date Created:</strong>{' '}
                           {request.created_at
                             ? new Date(
-                                request.created_at
-                              ).toLocaleDateString()
+                              request.created_at
+                            ).toLocaleDateString()
                             : '—'}
                         </p>
                       </div>
@@ -1047,314 +1148,313 @@ activePage === 'Maintenance Reports'
         )}
 
 
-{/* Display Maintenance Reports Page */}
-{activePage === 'Maintenance Reports' && (
-  <div
-    className="maintenance-management-page beach-background-page"
-    style={{ '--beach-background': `url(${backgroundImage})` }}
-  >
-    <div className="maintenance-page-header">
-      <h1>Maintenance Reports</h1>
-      <p>Monitor maintenance issues reported by resort staff.</p>
-    </div>
+        {/* Display Maintenance Reports Page */}
+        {activePage === 'Maintenance Reports' && (
+          <div
+            className="maintenance-management-page beach-background-page"
+            style={{ '--beach-background': `url(${backgroundImage})` }}
+          >
+            <div className="maintenance-page-header">
+              <h1>Maintenance Reports</h1>
+              <p>Monitor maintenance issues reported by resort staff.</p>
+            </div>
 
-    {/* Maintenance Summary Cards */}
-    <div className="cleaning-summary-cards">
-      <div className="cleaning-summary-card pending-card">
-        <div className="cleaning-card-icon">
-          <span>◷</span>
-        </div>
+            {/* Maintenance Summary Cards */}
+            <div className="cleaning-summary-cards">
+              <div className="cleaning-summary-card pending-card">
+                <div className="cleaning-card-icon">
+                  <span>◷</span>
+                </div>
 
-        <div>
-          <h3>Pending</h3>
-          <h2>{pendingMaintenanceCount}</h2>
-          <p>Waiting for review</p>
-        </div>
-      </div>
-
-      <div className="cleaning-summary-card progress-card">
-        <div className="cleaning-card-icon">
-          <span>↻</span>
-        </div>
-
-        <div>
-          <h3>In Progress</h3>
-          <h2>{inProgressMaintenanceCount}</h2>
-          <p>Currently being handled</p>
-        </div>
-      </div>
-
-      <div className="cleaning-summary-card completed-card">
-        <div className="cleaning-card-icon">
-          <span>✓</span>
-        </div>
-
-        <div>
-          <h3>Resolved</h3>
-          <h2>{resolvedMaintenanceCount}</h2>
-          <p>Issues resolved</p>
-        </div>
-      </div>
-    </div>
-
-    {/* Maintenance Report List */}
-    {maintenanceReportLoading ? (
-      <p>Loading maintenance reports...</p>
-    ) : maintenanceReportError ? (
-      <p className="staff-error">{maintenanceReportError}</p>
-    ) : (
-      <div className="cleaning-request-list">
-        {maintenanceReportList.length === 0 ? (
-          <p className="no-cleaning-requests">
-            No maintenance reports found.
-          </p>
-        ) : (
-          maintenanceReportList.map((report) => (
-            <div
-              className="cleaning-request-card"
-              key={report.maintenance_id}
-            >
-              <h2>Maintenance Report #{report.maintenance_id}</h2>
-
-              <div className="cleaning-request-details">
-                <p>
-                  <strong>Issue Title:</strong>{' '}
-                  {report.issue_title}
-                </p>
-
-                <p>
-                  <strong>Submitted By:</strong>{' '}
-                  {report.staff_name}
-                </p>
-
-                <p>
-                  <strong>Priority:</strong>{' '}
-                  {report.priority}
-                </p>
-
-                <p>
-                  <strong>Description:</strong>{' '}
-                  {report.description}
-                </p>
-
-                <p>
-                  <strong>Date Submitted:</strong>{' '}
-                  {report.created_at
-                    ? new Date(report.created_at).toLocaleString()
-                    : '—'}
-                </p>
-
-                <p>
-                  <strong>Status:</strong>{' '}
-                  {report.status.replace('_', ' ')}
-                </p>
-
-                <p>
-                  <strong>Admin Notes:</strong>{' '}
-                  {report.admin_notes || 'None'}
-                </p>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedMaintenanceReport(report);
-                    setMaintenanceStatus(report.status || 'pending');
-                    setMaintenanceNotes(report.admin_notes || '');
-                    setMaintenanceUpdateMessage('');
-                    setMaintenanceUpdateError('');
-                  }}
-                >
-                  Review Report
-                </button>
+                <div>
+                  <h3>Pending</h3>
+                  <h2>{pendingMaintenanceCount}</h2>
+                  <p>Waiting for review</p>
+                </div>
               </div>
 
-              {/* Maintenance Report Update Form */}
-              {selectedMaintenanceReport &&
-                selectedMaintenanceReport.maintenance_id === report.maintenance_id && (
-                  
-<div className="maintenance-report-details">
-  <h3>Review Maintenance Report</h3>
+              <div className="cleaning-summary-card progress-card">
+                <div className="cleaning-card-icon">
+                  <span>↻</span>
+                </div>
 
-  {/* Update Maintenance Status */}
-  <div className="maintenance-form-group">
-    <label>Update Status</label>
+                <div>
+                  <h3>In Progress</h3>
+                  <h2>{inProgressMaintenanceCount}</h2>
+                  <p>Currently being handled</p>
+                </div>
+              </div>
 
-    <select
-      value={maintenanceStatus}
-      onChange={(e) => setMaintenanceStatus(e.target.value)}
-    >
-      <option value="pending">Pending</option>
-      <option value="in_progress">In Progress</option>
-      <option value="resolved">Resolved</option>
-    </select>
-  </div>
+              <div className="cleaning-summary-card completed-card">
+                <div className="cleaning-card-icon">
+                  <span>✓</span>
+                </div>
 
-  {/* Administrator Notes */}
-  <div className="maintenance-form-group">
-    <label>Administrator Notes</label>
-
-    <textarea
-      rows="4"
-      placeholder="Enter notes or actions taken..."
-      value={maintenanceNotes}
-      onChange={(e) => setMaintenanceNotes(e.target.value)}
-    />
-  </div>
-
-  {/* Update Messages */}
-  {maintenanceUpdateMessage && (
-    <p className="staff-success">
-      {maintenanceUpdateMessage}
-    </p>
-  )}
-
-  {maintenanceUpdateError && (
-    <p className="staff-error">
-      {maintenanceUpdateError}
-    </p>
-  )}
-
-  {/* Form Buttons */}
-  <div className="maintenance-form-buttons">
-    <button
-      type="button"
-      onClick={handleUpdateMaintenanceReport}
-      disabled={maintenanceUpdateLoading}
-    >
-      {maintenanceUpdateLoading ? 'Saving...' : 'Save Changes'}
-    </button>
-
-    <button
-      type="button"
-      onClick={() => {
-        setSelectedMaintenanceReport(null);
-        setMaintenanceUpdateMessage('');
-        setMaintenanceUpdateError('');
-      }}
-    >
-      Close
-    </button>
-  </div>
-</div>
-
-                )}
+                <div>
+                  <h3>Resolved</h3>
+                  <h2>{resolvedMaintenanceCount}</h2>
+                  <p>Issues resolved</p>
+                </div>
+              </div>
             </div>
-          ))
+
+            {/* Maintenance Report List */}
+            {maintenanceReportLoading ? (
+              <p>Loading maintenance reports...</p>
+            ) : maintenanceReportError ? (
+              <p className="staff-error">{maintenanceReportError}</p>
+            ) : (
+              <div className="cleaning-request-list">
+                {maintenanceReportList.length === 0 ? (
+                  <p className="no-cleaning-requests">
+                    No maintenance reports found.
+                  </p>
+                ) : (
+                  maintenanceReportList.map((report) => (
+                    <div
+                      className="cleaning-request-card"
+                      key={report.maintenance_id}
+                    >
+                      <h2>Maintenance Report #{report.maintenance_id}</h2>
+
+                      <div className="cleaning-request-details">
+                        <p>
+                          <strong>Issue Title:</strong>{' '}
+                          {report.issue_title}
+                        </p>
+
+                        <p>
+                          <strong>Submitted By:</strong>{' '}
+                          {report.staff_name}
+                        </p>
+
+                        <p>
+                          <strong>Priority:</strong>{' '}
+                          {report.priority}
+                        </p>
+
+                        <p>
+                          <strong>Description:</strong>{' '}
+                          {report.description}
+                        </p>
+
+                        <p>
+                          <strong>Date Submitted:</strong>{' '}
+                          {report.created_at
+                            ? new Date(report.created_at).toLocaleString()
+                            : '—'}
+                        </p>
+
+                        <p>
+                          <strong>Status:</strong>{' '}
+                          {report.status.replace('_', ' ')}
+                        </p>
+
+                        <p>
+                          <strong>Admin Notes:</strong>{' '}
+                          {report.admin_notes || 'None'}
+                        </p>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedMaintenanceReport(report);
+                            setMaintenanceStatus(report.status || 'pending');
+                            setMaintenanceNotes(report.admin_notes || '');
+                            setMaintenanceUpdateMessage('');
+                            setMaintenanceUpdateError('');
+                          }}
+                        >
+                          Review Report
+                        </button>
+                      </div>
+
+                      {/* Maintenance Report Update Form */}
+                      {selectedMaintenanceReport &&
+                        selectedMaintenanceReport.maintenance_id === report.maintenance_id && (
+
+                          <div className="maintenance-report-details">
+                            <h3>Review Maintenance Report</h3>
+
+                            {/* Update Maintenance Status */}
+                            <div className="maintenance-form-group">
+                              <label>Update Status</label>
+
+                              <select
+                                value={maintenanceStatus}
+                                onChange={(e) => setMaintenanceStatus(e.target.value)}
+                              >
+                                <option value="pending">Pending</option>
+                                <option value="in_progress">In Progress</option>
+                                <option value="resolved">Resolved</option>
+                              </select>
+                            </div>
+
+                            {/* Administrator Notes */}
+                            <div className="maintenance-form-group">
+                              <label>Administrator Notes</label>
+
+                              <textarea
+                                rows="4"
+                                placeholder="Enter notes or actions taken..."
+                                value={maintenanceNotes}
+                                onChange={(e) => setMaintenanceNotes(e.target.value)}
+                              />
+                            </div>
+
+                            {/* Update Messages */}
+                            {maintenanceUpdateMessage && (
+                              <p className="staff-success">
+                                {maintenanceUpdateMessage}
+                              </p>
+                            )}
+
+                            {maintenanceUpdateError && (
+                              <p className="staff-error">
+                                {maintenanceUpdateError}
+                              </p>
+                            )}
+
+                            {/* Form Buttons */}
+                            <div className="maintenance-form-buttons">
+                              <button
+                                type="button"
+                                onClick={handleUpdateMaintenanceReport}
+                                disabled={maintenanceUpdateLoading}
+                              >
+                                {maintenanceUpdateLoading ? 'Saving...' : 'Save Changes'}
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedMaintenanceReport(null);
+                                  setMaintenanceUpdateMessage('');
+                                  setMaintenanceUpdateError('');
+                                }}
+                              >
+                                Close
+                              </button>
+                            </div>
+                          </div>
+
+                        )}
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+          </div>
         )}
-      </div>
-    )}
-  </div>
-)}
-        
-{/* Payment Information Page */}
-{activePage === 'Payment Information' && (
-  <div
-  className="payment-information-page"
-  style={{
-    backgroundImage: `linear-gradient(rgba(10, 35, 45, 0.35), rgba(10, 35, 45, 0.35)), url(${backgroundImage})`
-  }}
->
-    <h2>Payment Information</h2>
-    <p>Manage the resort's payment details.</p>
 
-    <form onSubmit={handleSavePaymentInfo}>
+        {/* Payment Information Page */}
+        {activePage === 'Payment Information' && (
+          <div
+            className="payment-information-page"
+            style={{
+              backgroundImage: `linear-gradient(rgba(10, 35, 45, 0.35), rgba(10, 35, 45, 0.35)), url(${backgroundImage})`
+            }}
+          >
+            <h2>Payment Information</h2>
+            <p>Manage the resort's payment details.</p>
 
-      <label>Payment Method</label>
-      <select
-        value={paymentMethod}
-        onChange={(e) => {
-          const selectedMethod = e.target.value;
-          setPaymentMethod(selectedMethod);
+            <form onSubmit={handleSavePaymentInfo}>
 
-          const selectedInfo = paymentInfo.find(
-            (payment) => payment.payment_method === selectedMethod
-          );
+              <label>Payment Method</label>
+              <select
+                value={paymentMethod}
+                onChange={(e) => {
+                  const selectedMethod = e.target.value;
+                  setPaymentMethod(selectedMethod);
 
-          setAccountName(selectedInfo?.account_name || '');
-          setAccountNumber(selectedInfo?.account_number || '');
-          setQrImage(null);
-          setPaymentMessage('');
-          setPaymentError('');
-        }}
-      >
-        <option value="GCash">GCash</option>
-        <option value="Maya">Maya</option>
-        <option value="MariBank">MariBank</option>
-      </select>
+                  const selectedInfo = paymentInfo.find(
+                    (payment) => payment.payment_method === selectedMethod
+                  );
 
-      <br /><br />
+                  setAccountName(selectedInfo?.account_name || '');
+                  setAccountNumber(selectedInfo?.account_number || '');
+                  setQrImage(null);
+                  setPaymentMessage('');
+                  setPaymentError('');
+                }}
+              >
+                <option value="GCash">GCash</option>
+                <option value="Maya">Maya</option>
+                <option value="MariBank">MariBank</option>
+              </select>
 
-      <label>Account Name</label>
-      <input
-        type="text"
-        value={accountName}
-        onChange={(e) => setAccountName(e.target.value)}
-        placeholder="Enter account name"
-      />
+              <br /><br />
 
-      <br /><br />
+              <label>Account Name</label>
+              <input
+                type="text"
+                value={accountName}
+                onChange={(e) => setAccountName(e.target.value)}
+                placeholder="Enter account name"
+              />
 
-      <label>Account Number</label>
-      <input
-        type="text"
-        value={accountNumber}
-        onChange={(e) => setAccountNumber(e.target.value)}
-        placeholder="Enter account number"
-      />
+              <br /><br />
 
-      <br /><br />
+              <label>Account Number</label>
+              <input
+                type="text"
+                value={accountNumber}
+                onChange={(e) => setAccountNumber(e.target.value)}
+                placeholder="Enter account number"
+              />
 
-      <label>Upload QR Code</label>
-      <input
-        type="file"
-        accept="image/*"
-        onChange={(e) => setQrImage(e.target.files[0])}
-      />
+              <br /><br />
 
-      <br /><br />
+              <label>Upload QR Code</label>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => setQrImage(e.target.files[0])}
+              />
 
-      <h3>Current QR Code</h3>
+              <br /><br />
 
-      {paymentInfo.find(
-        (payment) => payment.payment_method === paymentMethod
-      )?.qr_image ? (
-        <img
-          src={`http://localhost:3000/uploads/${
-            paymentInfo.find(
-              (payment) => payment.payment_method === paymentMethod
-            ).qr_image
-          }`}
-          alt={`${paymentMethod} QR Code`}
-          style={{
-            width: '200px',
-            height: '200px',
-            objectFit: 'contain'
-          }}
-        />
-      ) : (
-        <p>No QR code uploaded yet.</p>
-      )}
+              <h3>Current QR Code</h3>
 
-      {paymentMessage && <p>{paymentMessage}</p>}
-      {paymentError && <p>{paymentError}</p>}
+              {paymentInfo.find(
+                (payment) => payment.payment_method === paymentMethod
+              )?.qr_image ? (
+                <img
+                  src={`http://localhost:3000/uploads/${paymentInfo.find(
+                    (payment) => payment.payment_method === paymentMethod
+                  ).qr_image
+                    }`}
+                  alt={`${paymentMethod} QR Code`}
+                  style={{
+                    width: '200px',
+                    height: '200px',
+                    objectFit: 'contain'
+                  }}
+                />
+              ) : (
+                <p>No QR code uploaded yet.</p>
+              )}
 
-      <br />
+              {paymentMessage && <p>{paymentMessage}</p>}
+              {paymentError && <p>{paymentError}</p>}
 
-      <button type="submit">
-        Save Payment Information
-      </button>
+              <br />
 
-    </form>
-  </div>
-)}
+              <button type="submit">
+                Save Payment Information
+              </button>
+
+            </form>
+          </div>
+        )}
 
         {/* Display Other Admin Pages */}
         {activePage !== 'Dashboard' &&
           activePage !== 'Staff Accounts' &&
           activePage !== 'Reservations' &&
           activePage !== 'Cleaning Requests' &&
-          activePage !== 'Maintenance Reports' && 
-          activePage !== 'Payment Information' &&(
+          activePage !== 'Maintenance Reports' &&
+          activePage !== 'Payment Information' && (
             <h2>{activePage}</h2>
           )}
 
