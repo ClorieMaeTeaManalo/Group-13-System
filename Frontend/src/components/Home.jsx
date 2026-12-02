@@ -131,12 +131,6 @@ const rooms = [
               with your family and friends.
             </p>
 
-            <button
-              className="home-book-button"
-              onClick={handleBooking}
-            >
-              Reserve Your Stay
-            </button>
           </div>
         </div>
       </section>
@@ -275,12 +269,6 @@ const rooms = [
           Contact: 09275777946 / 09178036348
         </p>
 
-        <button
-          className="home-book-button"
-          onClick={handleBooking}
-        >
-          Book Your Stay
-        </button>
       </section>
 
       {/* Footer */}
