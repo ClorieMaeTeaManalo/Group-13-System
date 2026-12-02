@@ -1,0 +1,98 @@
+.customer-payment-page {
+  min-height: 100vh;
+  background: #F4F5EF;
+  font-family: Arial, sans-serif;
+}
+
+.customer-payment-header {
+  background: #174B3A;
+  color: white;
+  padding: 22px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.customer-payment-header h2 {
+  margin: 0;
+}
+
+.customer-payment-header button {
+  background: white;
+  color: #174B3A;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.customer-payment-content {
+  max-width: 1100px;
+  margin: 35px auto;
+  padding: 20px;
+}
+
+.customer-payment-content > h3 {
+  color: #174B3A;
+  font-size: 25px;
+}
+
+.customer-payment-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 25px;
+  margin-top: 25px;
+}
+
+.customer-payment-card {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+}
+
+.customer-payment-card h3 {
+  color: #174B3A;
+  border-bottom: 2px solid #e5e5e5;
+  padding-bottom: 12px;
+}
+
+.customer-payment-card p {
+  color: #444;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.customer-payment-qr {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.customer-payment-qr img {
+  width: 220px;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.payment-error {
+  color: #c62828;
+}
+
+@media (max-width: 600px) {
+  .customer-payment-header {
+    padding: 18px;
+  }
+
+  .customer-payment-header h2 {
+    font-size: 18px;
+  }
+
+  .customer-payment-content {
+    padding: 15px;
+  }
+}

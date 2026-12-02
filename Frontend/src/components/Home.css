@@ -372,3 +372,53 @@
     height: 260px;
   }
 }
+
+/* Room Pictures */
+.home-room-image {
+  width: 100%;
+  height: 220px;
+  overflow: hidden;
+  border-radius: 12px;
+  margin-bottom: 18px;
+}
+
+.home-room-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.home-room-card:hover .home-room-image img {
+  transform: scale(1.05);
+}
+/* Highlighted Room Price */
+.home-room-price {
+  background: #e8f2eb;
+  border: 1px solid #c5ddcc;
+  border-radius: 10px;
+  padding: 14px;
+  margin: 18px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.home-room-price span {
+  color: #52745d;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+}
+
+.home-room-price strong {
+  color: #174b3a;
+  font-size: 27px;
+  font-weight: 800;
+}
+
+.home-room-price small {
+  color: #52745d;
+  font-size: 12px;
+}
