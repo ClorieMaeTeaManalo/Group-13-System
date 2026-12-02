@@ -1693,3 +1693,69 @@
     font-size: 25px;
   }
 }
+
+/* Modern Cleaning Instructions */
+.cleaning-description-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  margin: 20px 0;
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #e8e8e8;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+  box-sizing: border-box;
+}
+
+.cleaning-description-section label {
+  font-size: 15px;
+  font-weight: 600;
+  color: #263238;
+}
+
+.cleaning-description-section textarea {
+  width: 100%;
+  min-height: 130px;
+  padding: 14px;
+  border: 1px solid #d8e0e3;
+  border-radius: 8px;
+  background: #fafcfc;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #263238;
+  resize: vertical;
+  box-sizing: border-box;
+  outline: none;
+  transition: 0.2s;
+}
+
+.cleaning-description-section textarea:focus {
+  border-color: #168b83;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(22, 139, 131, 0.12);
+}
+
+.cleaning-description-section button {
+  align-self: flex-end;
+  padding: 11px 20px;
+  background: #168b83;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.cleaning-description-section button:hover {
+  background: #106d67;
+}
+
+.cleaning-description-section button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
