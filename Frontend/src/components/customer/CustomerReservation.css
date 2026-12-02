@@ -7,7 +7,7 @@
 }
 
 .reservation-container {
-  max-width: 750px;
+  max-width: 850px;
   margin: 0 auto;
 }
 
@@ -94,6 +94,174 @@
   box-shadow: 0 0 0 2px rgba(100, 124, 93, 0.12);
 }
 
+/* Payment Information Section */
+.reservation-payment-section {
+  margin-top: 35px;
+  padding: 28px;
+  background: #F8FAF7;
+  border: 1px solid #E1E8DF;
+  border-radius: 14px;
+}
+
+.reservation-payment-section h2 {
+  margin-bottom: 10px;
+}
+
+.reservation-payment-description {
+  color: #777;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 22px;
+}
+
+/* Payment method selection */
+.reservation-payment-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.reservation-payment-option {
+  min-height: 55px;
+  padding: 14px;
+  background: #FFFFFF;
+  border: 1px solid #D8DED5;
+  border-radius: 9px;
+  color: #203D32;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.reservation-payment-option:hover {
+  border-color: #647C5D;
+  background: #F1F5EF;
+}
+
+.reservation-payment-option.active {
+  background: #203D32;
+  border-color: #203D32;
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(32, 61, 50, 0.15);
+}
+
+/* Selected payment details */
+.reservation-payment-details {
+  padding: 25px;
+  background: #FFFFFF;
+  border: 1px solid #E1E8DF;
+  border-radius: 12px;
+  animation: paymentFadeIn 0.25s ease;
+}
+
+.reservation-payment-details h3 {
+  color: #203D32;
+  font-size: 20px;
+  margin: 0 0 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #E8EDE6;
+}
+
+.reservation-payment-account p {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0 0 18px;
+  color: #444;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.reservation-payment-account strong {
+  color: #647C5D;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.reservation-payment-account span {
+  color: #203D32;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+/* Copy account number button */
+.reservation-copy-button {
+  padding: 11px 17px;
+  background: #EAF0E8;
+  color: #203D32;
+  border: 1px solid #D5E0D1;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.reservation-copy-button:hover {
+  background: #203D32;
+  color: #FFFFFF;
+}
+
+.reservation-copy-message {
+  margin-top: 10px !important;
+  color: #24733E !important;
+  font-size: 13px !important;
+}
+
+/* QR Code */
+.reservation-payment-qr {
+  margin-top: 25px;
+  padding-top: 22px;
+  border-top: 1px solid #E8EDE6;
+  text-align: center;
+}
+
+.reservation-payment-qr p {
+  color: #203D32;
+  font-size: 14px;
+  margin-bottom: 15px;
+}
+
+.reservation-payment-qr img {
+  width: 230px;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+  padding: 10px;
+  background: #FFFFFF;
+  border: 1px solid #E1E8DF;
+  border-radius: 10px;
+}
+
+.reservation-payment-note {
+  margin-top: 20px;
+  color: #777;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.payment-error {
+  color: #B42318;
+  font-size: 14px;
+}
+
+/* Animation */
+@keyframes paymentFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Reservation buttons */
 .reservation-buttons {
   display: flex;
   gap: 12px;
@@ -133,6 +301,7 @@
   cursor: not-allowed;
 }
 
+/* Reservation messages */
 .reservation-message {
   padding: 13px;
   border-radius: 6px;
@@ -164,6 +333,7 @@
   margin: 5px 0;
 }
 
+/* Mobile layout */
 @media (max-width: 600px) {
   .customer-reservation {
     padding: 30px 15px;
@@ -175,6 +345,18 @@
 
   .reservation-card {
     padding: 25px 20px;
+  }
+
+  .reservation-payment-section {
+    padding: 20px 15px;
+  }
+
+  .reservation-payment-options {
+    grid-template-columns: 1fr;
+  }
+
+  .reservation-payment-details {
+    padding: 20px 15px;
   }
 
   .reservation-buttons {

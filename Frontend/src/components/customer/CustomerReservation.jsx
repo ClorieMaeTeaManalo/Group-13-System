@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import "./CustomerReservation.css";
 
 function CustomerReservation({ customer, onBack }) {
@@ -15,12 +15,65 @@ function CustomerReservation({ customer, onBack }) {
   const [reservation, setReservation] = useState(null);
   const [saving, setSaving] = useState(false);
 
+  // Payment information states
+  const [paymentInfo, setPaymentInfo] = useState([]);
+  const [selectedPayment, setSelectedPayment] = useState(null);
+  const [paymentLoading, setPaymentLoading] = useState(true);
+  const [paymentError, setPaymentError] = useState("");
+  const [copyMessage, setCopyMessage] = useState("");
+
   // Get today's date
   const today = new Date();
   const minDate =
     `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
 
-  // Handle form changes
+  // Retrieve payment information saved by Admin
+  useEffect(() => {
+    const fetchPaymentInfo = async () => {
+      try {
+        const response = await fetch(
+          "http://localhost:3000/api/payment"
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error("Failed to load payment information.");
+        }
+
+        const payments = Array.isArray(result.data)
+          ? result.data
+          : [];
+
+        // Arrange available payment methods
+        const preferredOrder = ["gcash", "maya", "maribank"];
+
+        const sortedPayments = [...payments].sort((a, b) => {
+          const aIndex = preferredOrder.indexOf(
+            a.payment_method.toLowerCase().replace(/\s/g, "")
+          );
+
+          const bIndex = preferredOrder.indexOf(
+            b.payment_method.toLowerCase().replace(/\s/g, "")
+          );
+
+          return (aIndex === -1 ? 999 : aIndex) -
+                 (bIndex === -1 ? 999 : bIndex);
+        });
+
+        setPaymentInfo(sortedPayments);
+
+      } catch (error) {
+        setPaymentError(error.message);
+      } finally {
+        setPaymentLoading(false);
+      }
+    };
+
+    fetchPaymentInfo();
+  }, []);
+
+  // Handle reservation form changes
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -28,6 +81,24 @@ function CustomerReservation({ customer, onBack }) {
       ...formData,
       [name]: value
     });
+  };
+
+  // Copy selected account number
+  const handleCopyAccount = async () => {
+    if (!selectedPayment?.account_number) {
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(
+        selectedPayment.account_number
+      );
+
+      setCopyMessage("Account number copied successfully!");
+
+    } catch (error) {
+      setCopyMessage("Unable to copy account number.");
+    }
   };
 
   // Submit reservation
@@ -179,6 +250,110 @@ function CustomerReservation({ customer, onBack }) {
                 rows="4"
               />
             </div>
+
+            {/* Payment Information Section */}
+            <section className="reservation-payment-section">
+
+              <h2>Payment Information</h2>
+
+              <p className="reservation-payment-description">
+                Select your preferred payment method to view the official
+                payment details provided by Bella Beach Resort.
+              </p>
+
+              {paymentLoading && (
+                <p>Loading payment methods...</p>
+              )}
+
+              {paymentError && (
+                <p className="payment-error">{paymentError}</p>
+              )}
+
+              {!paymentLoading && !paymentError && paymentInfo.length === 0 && (
+                <p>No payment methods are available yet.</p>
+              )}
+
+              {!paymentLoading && paymentInfo.length > 0 && (
+                <>
+                  <div className="reservation-payment-options">
+                    {paymentInfo.map((payment) => (
+                      <button
+                        type="button"
+                        key={payment.payment_id}
+                        className={`reservation-payment-option ${
+                          selectedPayment?.payment_id === payment.payment_id
+                            ? "active"
+                            : ""
+                        }`}
+                        onClick={() => {
+                          setSelectedPayment(payment);
+                          setCopyMessage("");
+                        }}
+                      >
+                        {payment.payment_method}
+                      </button>
+                    ))}
+                  </div>
+
+                  {selectedPayment && (
+                    <div className="reservation-payment-details">
+
+                      <h3>{selectedPayment.payment_method}</h3>
+
+                      <div className="reservation-payment-account">
+                        <p>
+                          <strong>Account Name</strong>
+                          <span>
+                            {selectedPayment.account_name || "Not provided"}
+                          </span>
+                        </p>
+
+                        <p>
+                          <strong>Account Number</strong>
+                          <span>
+                            {selectedPayment.account_number || "Not provided"}
+                          </span>
+                        </p>
+
+                        {selectedPayment.account_number && (
+                          <button
+                            type="button"
+                            className="reservation-copy-button"
+                            onClick={handleCopyAccount}
+                          >
+                            Copy Account Number
+                          </button>
+                        )}
+
+                        {copyMessage && (
+                          <p className="reservation-copy-message">
+                            {copyMessage}
+                          </p>
+                        )}
+                      </div>
+
+                      {selectedPayment.qr_image && (
+                        <div className="reservation-payment-qr">
+                          <p><strong>Scan QR Code</strong></p>
+
+                          <img
+                            src={`http://localhost:3000/uploads/${selectedPayment.qr_image}`}
+                            alt={`${selectedPayment.payment_method} QR Code`}
+                          />
+                        </div>
+                      )}
+
+                    </div>
+                  )}
+                </>
+              )}
+
+              <p className="reservation-payment-note">
+                Payment details are displayed for reference only.
+                Your reservation will still be submitted separately.
+              </p>
+
+            </section>
 
             <div className="reservation-buttons">
 

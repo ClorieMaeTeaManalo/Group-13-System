@@ -7,7 +7,6 @@ import Home from './components/Home.jsx';
 import CustomerRegistration from './components/customer/CustomerRegistration.jsx';
 import CustomerProfile from './components/customer/CustomerProfile.jsx';
 import CustomerReservation from './components/customer/CustomerReservation.jsx';
-import CustomerPayment from './components/customer/CustomerPayment.jsx';
 
 import StaffDashboard from './components/staff/StaffDashboard.jsx';
 
@@ -97,17 +96,6 @@ function App() {
       );
     }
 
-    // Display customer payment information
-    if (currentPage === '/customer-payment') {
-      return (
-        <CustomerPayment
-          onBack={() => {
-            window.history.pushState({}, '', '/');
-            setCurrentPage('/');
-          }}
-        />
-      );
-    }
 
     // Display customer profile page
     if (currentPage === '/customer-profile') {
@@ -145,11 +133,6 @@ function App() {
         onOpenProfile={() => {
           window.history.pushState({}, '', '/customer-profile');
           setCurrentPage('/customer-profile');
-        }}
-
-        onOpenPayment={() => {
-          window.history.pushState({}, '', '/customer-payment');
-          setCurrentPage('/customer-payment');
         }}
 
         onLogout={() => {
