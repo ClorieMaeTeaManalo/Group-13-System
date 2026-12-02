@@ -3,6 +3,7 @@ import {
   getDashboardSummary,
   getAllReservations,
   updateReservationStatus,
+  updateReservationPaymentStatus,
   getAllCleaningRequests,
   assignStaffToCleaningRequestController,
   updateCleaningDescriptionController,
@@ -20,6 +21,11 @@ router.get('/reservations', getAllReservations);
 
 // Update reservation status
 router.patch('/reservations/:reservationId/status', updateReservationStatus);
+
+router.patch(
+  '/reservations/:reservationId/payment',
+  updateReservationPaymentStatus
+);
 
 // Get all cleaning requests
 router.get('/cleaning-requests', getAllCleaningRequests);
